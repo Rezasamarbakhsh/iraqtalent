@@ -29,6 +29,7 @@ export type Story = {
 };
 
 export type RankingRow = {
+  avatar?: string;
   handle: string;
   name: string;
   discipline: string;
@@ -121,7 +122,7 @@ const enStories = {
       result: "Inventory policy and a single weekly stock position that holds.",
       metric: { v: "18%", l: "Working capital released" },
     },
-  ],
+  ] as Story[],
   talent: [
     {
       name: "Maryam Al-Saadi",
@@ -159,7 +160,7 @@ const enStories = {
       result: "Level 02 plus three employer introductions in a single month.",
       metric: { v: "2", l: "Interviews in a month" },
     },
-  ],
+  ] as Story[],
   ranking: {
     eyebrow: "Monthly ranking",
     title: "Talents of the month",
@@ -330,7 +331,7 @@ const arStories: typeof enStories = {
       result: "سياسة مخزون وموقف أسبوعي واحد يصمد.",
       metric: { v: "١٨٪", l: "رأس مال عامل محرَّر" },
     },
-  ],
+  ] as Story[],
   talent: [
     {
       name: "مريم السعدي",
@@ -368,7 +369,7 @@ const arStories: typeof enStories = {
       result: "المستوى الثاني وثلاثة تعريفات بأصحاب عمل في شهر واحد.",
       metric: { v: "٢", l: "مقابلتان في شهر" },
     },
-  ],
+  ] as Story[],
   ranking: {
     eyebrow: "ترتيب شهري",
     title: "كفاءات الشهر",
@@ -452,3 +453,36 @@ const arStories: typeof enStories = {
 
 export const storiesCopy = { en: enStories, ar: arStories };
 export type StoriesCopy = typeof enStories;
+
+/** Placeholder portraits. Swap for real photography at the same paths. */
+export const AVATARS: Record<"company" | "talent", string[]> = {
+  company: [
+    "/assets/people/person-01.jpg",
+    "/assets/people/person-02.jpg",
+    "/assets/people/person-03.jpg",
+    "/assets/people/person-04.jpg",
+    "/assets/people/person-05.jpg",
+    "/assets/people/person-06.jpg",
+    "/assets/people/person-07.jpg",
+    "/assets/people/person-08.jpg",
+  ],
+  talent: [
+    "/assets/people/person-09.jpg",
+    "/assets/people/person-10.jpg",
+    "/assets/people/person-11.jpg",
+    "/assets/people/person-12.jpg",
+  ],
+};
+
+/** The monthly ranking reuses the participant portraits. */
+export const RANKING_AVATARS: Record<string, string> = {
+  "IT-0412": "/assets/people/person-09.jpg",
+  "IT-0388": "/assets/people/person-12.jpg",
+  "IT-0451": "/assets/people/person-11.jpg",
+};
+
+export function storyAvatar(kind: "company" | "talent", index: number, override?: string): string {
+  if (override) return override;
+  const list = AVATARS[kind];
+  return list[index % list.length];
+}

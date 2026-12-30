@@ -172,7 +172,7 @@ export function AcademyPage({ copy, stories, lang }: { copy: Copy; stories: Stor
           </div>
         </PageHead>
 
-        <section className="bg-white py-24 md:py-32">
+        <section className="bg-surface py-24 md:py-32">
           <div className="shell">
             <div className="space-y-5">
               {copy.levels.items.map((level, i) => (
@@ -278,7 +278,7 @@ export function AboutPage({ copy, lang }: { copy: Copy; lang: Lang }) {
       <main>
         <PageHead eyebrow={page.eyebrow} title={page.title} intro={page.intro} />
 
-        <section className="bg-white py-24 md:py-32">
+        <section className="bg-surface py-24 md:py-32">
           <div className="shell grid gap-14 md:grid-cols-2 md:gap-20">
             <div>
               <p className="micro text-muted">{page.divOne}</p>
@@ -329,7 +329,7 @@ export function AboutPage({ copy, lang }: { copy: Copy; lang: Lang }) {
         <Founder copy={copy} />
         <Reach copy={copy} />
 
-        <section className="bg-white py-20">
+        <section className="bg-surface py-20">
           <div className="shell flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
             <div>
               <p className="micro text-muted">{page.direct}</p>
@@ -584,7 +584,7 @@ export function ServicePage({
           </div>
         </PageHead>
 
-        <section className="bg-white py-20 md:py-28">
+        <section className="bg-surface py-20 md:py-28">
           <div className="shell grid gap-14 md:grid-cols-2 md:gap-20">
             <div>
               <p className="micro text-muted">{stories.servicePage.covers}</p>

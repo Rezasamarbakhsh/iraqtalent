@@ -352,7 +352,7 @@ export function Clinic({ copy, lang }: { copy: Copy; lang: Lang }) {
 export function Reach({ copy }: { copy: Copy }) {
   const [baghdad, erbil, basra, sulaymaniyah] = copy.reach.cities;
   return (
-    <section className="bg-white py-24 md:py-32">
+    <section className="bg-surface py-24 md:py-32">
       <div className="shell grid items-center gap-16 md:grid-cols-2">
         <div className="orbit reveal" aria-hidden>
           <div className="orbit__ring" />
