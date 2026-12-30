@@ -45,6 +45,7 @@
 @theme {
   --spacing: 0.25rem;
   --font-sans: "Outfit", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-arabic: "IBM Plex Sans Arabic", "Noto Naskh Arabic", "Segoe UI", Tahoma, sans-serif;
 
   --color-paper: var(--c-bg);
   --color-surface: var(--c-surface);
@@ -439,6 +440,83 @@ html.theme-switching *::after {
   box-shadow: 0 10px 30px -24px rgba(9, 15, 28, 0.5);
 }
 
+/* ------------------------------ arabic / rtl ------------------------------ */
+/* Arabic is a joined script: letter-spacing breaks the joins and uppercase has
+   no meaning, so tracking is removed rather than translated. */
+[lang="ar"] body {
+  font-family: var(--font-arabic);
+}
+
+[lang="ar"] .display {
+  letter-spacing: 0;
+  line-height: 1.42;
+  font-size: clamp(1.75rem, 4.15vw, 3.6rem);
+  padding-bottom: 0.06em;
+}
+
+[lang="ar"] .h2 {
+  letter-spacing: 0;
+  line-height: 1.45;
+  font-size: clamp(1.6rem, 3vw, 2.55rem);
+}
+
+[lang="ar"] .h3 {
+  letter-spacing: 0;
+  line-height: 1.55;
+}
+
+[lang="ar"] .body {
+  letter-spacing: 0;
+  line-height: 1.9;
+}
+
+[lang="ar"] .micro {
+  letter-spacing: 0;
+  text-transform: none;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+[lang="ar"] .tracking-\[-0\.02em\],
+[lang="ar"] .tracking-\[-0\.025em\],
+[lang="ar"] .tracking-\[-0\.03em\],
+[lang="ar"] .tracking-\[-0\.032em\],
+[lang="ar"] .tracking-tight {
+  letter-spacing: 0;
+}
+
+/* mirrored arrows: ↗ becomes ↖ in a right to left layout */
+[dir="rtl"] .arrow {
+  display: inline-block;
+  scale: -1 1;
+}
+
+[dir="rtl"] .orbit__tag {
+  letter-spacing: 0;
+}
+
+@keyframes wordWrite {
+  from {
+    transform: translate3d(0, 110%, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.w-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding-bottom: 0.16em;
+  margin-bottom: -0.16em;
+}
+
+.w-in {
+  display: inline-block;
+  animation: wordWrite 900ms cubic-bezier(0.16, 0.84, 0.24, 1) both;
+}
+
 /* ---------------------------------- motion -------------------------------- */
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -458,6 +536,10 @@ html.theme-switching *::after {
   html.theme-switching *::before,
   html.theme-switching *::after {
     transition: none !important;
+  }
+  .w-in {
+    animation: none !important;
+    transform: none !important;
   }
   .ty-char {
     animation: none !important;

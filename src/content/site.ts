@@ -1,25 +1,22 @@
-// All site copy in one place so the same strings are reused by every route.
+// All copy for both languages. English is the source of truth for the shape:
+// `ar` is typed as `typeof en`, so a missing or extra key is a build error.
 
-export const brand = {
-  name: "Iraq Talent",
-  tagline: "Business consulting and talent development",
-  city: "Baghdad, Iraq",
-  email: "hello@iraqtalent.iq",
-  phone: "+964 770 000 0000",
-  hours: "Sunday to Thursday, 9:00 to 17:00",
-};
+export type Lang = "en" | "ar";
 
-export const nav = [
-  { label: "Business consulting", to: "/consulting", hash: undefined },
-  { label: "Talent development", to: "/academy", hash: undefined },
-  { label: "Management clinic", to: "/consulting", hash: "clinic" },
-  { label: "About", to: "/about", hash: undefined },
-  { label: "Contact", to: "/contact", hash: undefined },
-] as const;
+export const LANGS: Lang[] = ["en", "ar"];
 
-// Swap these crop files for real Iraq Talent photography when it exists.
-// Nothing else in the layout has to change.
-export const heroReel = [
+/** /about -> /ar/about, /ar/about -> /about */
+export function pathIn(lang: Lang, path: string): string {
+  const bare = path.replace(/^\/ar(?=\/|$)/, "") || "/";
+  if (lang === "en") return bare;
+  return bare === "/" ? "/ar" : `/ar${bare}`;
+}
+
+export function isArabicPath(path: string): boolean {
+  return path === "/ar" || path.startsWith("/ar/");
+}
+
+export const heroImages = [
   "/assets/hero-1.jpg",
   "/assets/hero-3.jpg",
   "/assets/hero-2.jpg",
@@ -30,233 +27,714 @@ export const heroReel = [
   "/assets/hero-8.jpg",
 ] as const;
 
-export const paths = [
-  {
-    n: "01",
-    kicker: "For companies",
-    title: "Business consulting",
-    line: "Find what is holding the business back, fix it with the people who run it, then hold the gain.",
-    points: ["Management clinic", "Seven advisory practices", "Six weeks to twelve months"],
-    to: "/consulting",
-    cta: "See the consulting work",
+const en = {
+  brand: {
+    name: "Iraq Talent",
+    email: "hello@iraqtalent.iq",
+    phone: "+964 770 000 0000",
+    city: "Baghdad, Iraq",
+    hours: "Sunday to Thursday, 9:00 to 17:00",
   },
-  {
-    n: "02",
-    kicker: "For individuals",
-    title: "Talent development",
-    line: "Start free at foundation level, specialise by assessment, or move into management and leadership.",
-    points: ["Level 01 free", "Certification on completion", "Employment introductions"],
-    to: "/academy",
-    cta: "See the three levels",
+  header: {
+    book: "Book a consultation",
+    programs: "Explore programs",
+    menu: "Menu",
+    close: "Close",
+    country: "IQ",
   },
-] as const;
-
-export const practices = [
-  {
-    n: "01",
-    name: "Management Consulting",
-    line: "How the company is organised, measured and run.",
-    detail:
-      "Structure, decision rights, reporting and the operating rhythm that keeps a business predictable.",
-    img: "/assets/svc-1.jpg",
-  },
-  {
-    n: "02",
-    name: "Financial Consulting",
-    line: "Cash, costing and the numbers owners actually need.",
-    detail:
-      "Management accounts, unit economics, budgeting and a reporting pack a board can act on.",
-    img: "/assets/svc-2.jpg",
-  },
-  {
-    n: "03",
-    name: "Investment Advisory",
-    line: "Test an opportunity before the money moves.",
-    detail:
-      "Market sizing, feasibility, partner screening and a documented case for or against the investment.",
-    img: "/assets/svc-3.jpg",
-  },
-  {
-    n: "04",
-    name: "Marketing Strategy",
-    line: "Who you serve, what you say, where you show up.",
-    detail:
-      "Positioning, offer design, channel plan and the budget split that follows from them.",
-    img: "/assets/svc-4.jpg",
-  },
-  {
-    n: "05",
-    name: "Sales Development",
-    line: "Pipeline, pricing and a team that closes.",
-    detail:
-      "Territory and target design, pricing discipline, call coaching and a forecast that holds.",
-    img: "/assets/svc-5.jpg",
-  },
-  {
-    n: "06",
-    name: "Human Resources",
-    line: "Roles, pay and performance that hold up.",
-    detail:
-      "Organisation design, job architecture, salary bands, appraisal and the policies around them.",
-    img: "/assets/svc-6.jpg",
-  },
-  {
-    n: "07",
-    name: "Legal Advisory",
-    line: "Contracts, compliance and company structure.",
-    detail:
-      "Commercial agreements, licensing, labour compliance and the structure questions that precede growth.",
-    img: "/assets/svc-7.jpg",
-  },
-  {
-    n: "08",
-    name: "Operations & Supply Chain",
-    line: "Procurement, stock, logistics and the cost of delay.",
-    detail:
-      "Sourcing, inventory policy, warehouse and transport flow, service levels and the working capital tied up in them.",
-    img: "/assets/svc-8.jpg",
-  },
-] as const;
-
-export const clinic = [
-  {
-    n: "01",
-    name: "Business Diagnosis",
-    short: "Find the real constraint",
-    line: "A structured look at the numbers, the people, the market and the gaps between them.",
-    points: ["Commercial and financial review", "Interviews across levels", "Written diagnosis"],
-    weeks: "2 to 4 weeks",
-  },
-  {
-    n: "02",
-    name: "Solution Implementation & Evaluation",
-    short: "Build the fix with your team",
-    line: "We build the fix with your team, then measure it against targets agreed in advance.",
-    points: ["Prioritised plan", "Owners inside the business", "Milestone reviews"],
-    weeks: "3 to 9 months",
-  },
-  {
-    n: "03",
-    name: "Optimization & Improvement",
-    short: "Make it stick",
-    line: "What worked gets standardised. What did not gets changed, and the cycle repeats.",
-    points: ["Process documentation", "Manager handover", "Quarterly re-measurement"],
-    weeks: "Ongoing",
-  },
-] as const;
-
-export const levels = [
-  {
-    n: "01",
-    name: "Foundation",
-    status: "Free",
-    line: "An introduction to the business disciplines, and a way to find the work that fits you.",
-    body: "Six evening sessions across the main functions of a company: how money moves, how sales is built, how people are managed. No prior study needed, and no obligation to continue.",
-    points: [
-      "Open enrolment, no assessment",
-      "Taught in Arabic and English",
-      "Evening sessions for working people",
-      "Certificate of attendance",
+  nav: [
+    { label: "Business consulting", to: "/consulting", hash: undefined as string | undefined },
+    { label: "Talent development", to: "/academy", hash: undefined as string | undefined },
+    { label: "Management clinic", to: "/consulting", hash: "clinic" as string | undefined },
+    { label: "About", to: "/about", hash: undefined as string | undefined },
+    { label: "Contact", to: "/contact", hash: undefined as string | undefined },
+  ],
+  hero: {
+    lines: [
+      [{ text: "Building" }, { text: "better", accent: true }, { text: "businesses." }],
+      [{ text: "Developing" }, { text: "better", accent: true }, { text: "leaders." }],
     ],
-    img: "/assets/lvl-1.jpg",
-    cta: "Reserve a place",
+    plain: "Building better businesses. Developing better leaders.",
+    sub: "Business consulting and talent development for companies and people across Iraq.",
+    microLeft: ["Baghdad based", "Iraq wide"],
+    microRight: ["Two divisions", "One practice"],
   },
-  {
-    n: "02",
-    name: "Specialization",
-    status: "Paid",
-    line: "Academic and practical training for participants selected on ability and interest.",
-    body: "A single discipline, taught to a professional standard by consultants who use it every week. Participants are selected by assessment so the room works at one level.",
-    points: [
-      "Entry by assessment",
-      "Taught by practising consultants",
-      "Live client case work",
-      "Professional certification on completion",
+  paths: {
+    title: "Two doors. Pick the one you are standing at.",
+    note: "Companies and individuals use different parts of this practice",
+    items: [
+      {
+        n: "01",
+        kicker: "For companies",
+        title: "Business consulting",
+        line: "Find what is holding the business back, fix it with the people who run it, then hold the gain.",
+        points: ["Management clinic", "Eight advisory practices", "Six weeks to twelve months"],
+        to: "/consulting",
+        cta: "See the consulting work",
+      },
+      {
+        n: "02",
+        kicker: "For individuals",
+        title: "Talent development",
+        line: "Start free at foundation level, specialise by assessment, or move into management and leadership.",
+        points: ["Level 01 free", "Certification on completion", "Employment introductions"],
+        to: "/academy",
+        cta: "See the three levels",
+      },
     ],
-    img: "/assets/lvl-2.jpg",
-    cta: "Apply for assessment",
   },
-  {
-    n: "03",
-    name: "Management & Leadership",
-    status: "Paid",
-    line: "For experienced specialists preparing to run teams, budgets and decisions.",
-    body: "For people who are already good at the work and are about to be responsible for other people doing it. Entry is independent of level 02.",
-    points: [
-      "Independent entry, no level 02 required",
-      "Case work on live business problems",
-      "Coaching through the first quarter",
-      "Certification, employment introductions, workplace support",
+  services: {
+    eyebrow: "Our services",
+    title: "Eight practices, one diagnosis.",
+    body: "Most problems arrive looking like a sales problem or a staffing problem. We start with the management clinic, write down what we find, and then bring in the practice that fits.",
+    readMore: "Read more",
+    cardKicker: "Start here",
+    cardTitle: "Not sure which one you need?",
+    cardBody: "That is what the first conversation is for. Bring the problem, not the brief.",
+    cardCta: "Book a consultation",
+  },
+  practices: [
+    {
+      n: "01",
+      name: "Management Consulting",
+      line: "How the company is organised, measured and run.",
+      detail: "Structure, decision rights, reporting and the operating rhythm that keeps a business predictable.",
+      img: "/assets/svc-1.jpg",
+    },
+    {
+      n: "02",
+      name: "Financial Consulting",
+      line: "Cash, costing and the numbers owners actually need.",
+      detail: "Management accounts, unit economics, budgeting and a reporting pack a board can act on.",
+      img: "/assets/svc-2.jpg",
+    },
+    {
+      n: "03",
+      name: "Investment Advisory",
+      line: "Test an opportunity before the money moves.",
+      detail: "Market sizing, feasibility, partner screening and a documented case for or against the investment.",
+      img: "/assets/svc-3.jpg",
+    },
+    {
+      n: "04",
+      name: "Marketing Strategy",
+      line: "Who you serve, what you say, where you show up.",
+      detail: "Positioning, offer design, channel plan and the budget split that follows from them.",
+      img: "/assets/svc-4.jpg",
+    },
+    {
+      n: "05",
+      name: "Sales Development",
+      line: "Pipeline, pricing and a team that closes.",
+      detail: "Territory and target design, pricing discipline, call coaching and a forecast that holds.",
+      img: "/assets/svc-5.jpg",
+    },
+    {
+      n: "06",
+      name: "Human Resources",
+      line: "Roles, pay and performance that hold up.",
+      detail: "Organisation design, job architecture, salary bands, appraisal and the policies around them.",
+      img: "/assets/svc-6.jpg",
+    },
+    {
+      n: "07",
+      name: "Legal Advisory",
+      line: "Contracts, compliance and company structure.",
+      detail: "Commercial agreements, licensing, labour compliance and the structure questions that precede growth.",
+      img: "/assets/svc-7.jpg",
+    },
+    {
+      n: "08",
+      name: "Operations & Supply Chain",
+      line: "Procurement, stock, logistics and the cost of delay.",
+      detail: "Sourcing, inventory policy, warehouse and transport flow, service levels and the working capital tied up in them.",
+      img: "/assets/svc-8.jpg",
+    },
+  ],
+  clinic: {
+    title: "The management clinic, in three stages.",
+    sub: "Every consulting engagement starts here. Nothing is implemented until the diagnosis is agreed in writing.",
+    cta: "How the clinic runs",
+    note: "Visits by appointment, Baghdad",
+    stages: [
+      {
+        n: "01",
+        name: "Business Diagnosis",
+        short: "Find the real constraint",
+        line: "A structured look at the numbers, the people, the market and the gaps between them.",
+        points: ["Commercial and financial review", "Interviews across levels", "Written diagnosis"],
+        weeks: "2 to 4 weeks",
+      },
+      {
+        n: "02",
+        name: "Solution Implementation & Evaluation",
+        short: "Build the fix with your team",
+        line: "We build the fix with your team, then measure it against targets agreed in advance.",
+        points: ["Prioritised plan", "Owners inside the business", "Milestone reviews"],
+        weeks: "3 to 9 months",
+      },
+      {
+        n: "03",
+        name: "Optimization & Improvement",
+        short: "Make it stick",
+        line: "What worked gets standardised. What did not gets changed, and the cycle repeats.",
+        points: ["Process documentation", "Manager handover", "Quarterly re-measurement"],
+        weeks: "Ongoing",
+      },
     ],
-    img: "/assets/lvl-3.jpg",
-    cta: "Apply to level 03",
   },
-] as const;
+  reach: {
+    eyebrow: "Where we work",
+    title: "Baghdad is home. The work is national.",
+    body: "Our consultants travel to the client, not the other way around. Engagements run on site in Baghdad, Erbil, Basra and Sulaymaniyah. The management clinic and the academy are hosted in Baghdad.",
+    cta: "Plan a conversation",
+    cities: ["Baghdad", "Erbil", "Basra", "Sulaymaniyah"],
+  },
+  levels: {
+    title: "Talent development, in three levels.",
+    sub: "Level 01 is open to anyone. Level 02 is by assessment. Level 03 takes experienced specialists straight in, with no requirement to have done level 02.",
+    free: "Free",
+    paid: "Paid",
+    noFee: "No fee",
+    feeQuoted: "Fee quoted per cohort",
+    levelLabel: "Level",
+    items: [
+      {
+        n: "01",
+        name: "Foundation",
+        status: "Free",
+        line: "An introduction to the business disciplines, and a way to find the work that fits you.",
+        body: "Six evening sessions across the main functions of a company: how money moves, how sales is built, how people are managed. No prior study needed, and no obligation to continue.",
+        points: [
+          "Open enrolment, no assessment",
+          "Taught in Arabic and English",
+          "Evening sessions for working people",
+          "Certificate of attendance",
+        ],
+        img: "/assets/lvl-1.jpg",
+        cta: "Reserve a place",
+      },
+      {
+        n: "02",
+        name: "Specialization",
+        status: "Paid",
+        line: "Academic and practical training for participants selected on ability and interest.",
+        body: "A single discipline, taught to a professional standard by consultants who use it every week. Participants are selected by assessment so the room works at one level.",
+        points: [
+          "Entry by assessment",
+          "Taught by practising consultants",
+          "Live client case work",
+          "Professional certification on completion",
+        ],
+        img: "/assets/lvl-2.jpg",
+        cta: "Apply for assessment",
+      },
+      {
+        n: "03",
+        name: "Management & Leadership",
+        status: "Paid",
+        line: "For experienced specialists preparing to run teams, budgets and decisions.",
+        body: "For people who are already good at the work and are about to be responsible for other people doing it. Entry is independent of level 02.",
+        points: [
+          "Independent entry, no level 02 required",
+          "Case work on live business problems",
+          "Coaching through the first quarter",
+          "Certification, employment introductions, workplace support",
+        ],
+        img: "/assets/lvl-3.jpg",
+        cta: "Apply to level 03",
+      },
+    ],
+    after: [
+      {
+        title: "Professional certification",
+        line: "A certificate that names the level completed and the competences assessed.",
+      },
+      {
+        title: "Employment introductions",
+        line: "Introductions to employers in our consulting network, matched to the specialisation.",
+      },
+      {
+        title: "Workplace support",
+        line: "Follow up in the first months of a new role, because that is where the learning gets tested.",
+      },
+    ],
+  },
+  founder: {
+    eyebrow: "Why we started",
+    title: "Advice is cheap. A diagnosis is not.",
+    p1: "Iraq has no shortage of consultants arriving with a deck and a template. What it lacks is people who will sit in the business long enough to find the real constraint, including the ones nobody wants to say out loud.",
+    p2: "We started Iraq Talent to run the two halves of that problem together. Companies get a diagnosis they can act on. Individuals get the training that makes them worth hiring. Neither half works without the other.",
+    signName: "Founding partners",
+    signRole: "Iraq Talent, Baghdad",
+  },
+  evidence: {
+    facts: [
+      { v: "94%", l: "of employees say they would stay longer with an organisation that invests in their learning" },
+      { v: "2x", l: "companies that invest in development are twice as likely to meet their business goals" },
+      { v: "10%+", l: "productivity gain is typically reported when teams get consistent, high quality training" },
+    ],
+    note: "Published industry research on training and retention",
+  },
+  close: {
+    eyebrow: "Ready when you are",
+    title: "Begin with a diagnosis, or begin with a course.",
+    primary: "Book a consultation",
+    secondary: "Explore programs",
+  },
+  footer: {
+    blurb: "Business consulting and talent development, based in Baghdad and working across Iraq.",
+    browse: "Browse",
+    divisions: "Divisions",
+    talk: "Let us talk",
+    clinic: "Management clinic",
+    levels: "Level 01 to 03",
+    rights: "All rights reserved.",
+    privacy: "Privacy",
+    terms: "Terms",
+  },
+  menu: {
+    talk: "Talk to us",
+    studio: "Studio",
+    blurb: "Two divisions, one practice. Consulting for companies, development for people.",
+  },
+  pages: {
+    consulting: {
+      eyebrow: "Business consulting",
+      title: "Eight practices, one diagnosis.",
+      intro:
+        "A consulting engagement starts in the management clinic. We look at the numbers, the people and the market, write down what we find, and then bring in the practice that fits.",
+      primary: "Book a consultation",
+      secondary: "How the clinic runs",
+      clinicEyebrow: "The management clinic",
+      clinicTitle: "Three stages, in this order.",
+      clinicBody:
+        "The clinic is the front door to every consulting engagement. Nothing is implemented until the diagnosis is agreed in writing, and nothing is called finished until the measurement says it moved.",
+      listTitle: "What each practice covers",
+      listNote: "Scoped after diagnosis. Engagements run from six weeks to twelve months.",
+      closeEyebrow: "Start with the diagnosis",
+    },
+    academy: {
+      eyebrow: "Talent development",
+      title: "Three levels between a first job and a first team.",
+      intro:
+        "Some people need a way into business. Some need a specialism. Some need to learn how to run other people. The academy is built as three levels so nobody has to start at the wrong end.",
+      primary: "Apply to a level",
+      afterEyebrow: "After certification",
+      afterTitle: "The level ends. The support does not.",
+      apply: "Apply to level",
+      closeEyebrow: "Level 01 is free",
+    },
+    about: {
+      eyebrow: "About Iraq Talent",
+      title: "Two divisions, one idea of good work.",
+      intro:
+        "Companies do not fail because they lack ambition. They fail because nobody has written down what is actually happening, and because the people who could fix it have never been trained to. We work on both halves.",
+      divOne: "Division one",
+      divOneTitle: "Business consulting",
+      divOneBody:
+        "Management, financial, investment, marketing, sales, human resources, legal and operations advisory, delivered through the management clinic. The clinic is the primary business: diagnosis, implementation, then optimisation.",
+      divOneLink: "See the eight practices",
+      divTwo: "Division two",
+      divTwoTitle: "Talent development",
+      divTwoBody:
+        "Three levels of education: a free foundation year for anyone curious about business, a paid specialization for people selected on ability, and a leadership level for specialists about to run teams. Certification, introductions and workplace support come with levels 02 and 03.",
+      divTwoLink: "See the three levels",
+      valuesTitle: "How we work",
+      valuesNote: "Four rules the practice runs on",
+      direct: "Direct",
+      closeEyebrow: "Work with us",
+    },
+    contact: {
+      eyebrow: "Contact",
+      title: "Tell us what is happening.",
+      intro:
+        "One form for both divisions. Say whether you are writing about a company problem or a course, and we will route it to the right person. Reply within one working day.",
+      name: "Your name",
+      namePlaceholder: "Full name",
+      company: "Company",
+      companyHint: "Leave empty if you are writing as an individual.",
+      companyPlaceholder: "Company name",
+      email: "Email",
+      emailPlaceholder: "name@company.com",
+      topic: "What is this about",
+      message: "What is happening",
+      messageHint: "A paragraph is enough. Figures help.",
+      messagePlaceholder: "Describe the situation, the timeline and who is involved.",
+      interests: [
+        "Business consulting",
+        "Management clinic",
+        "Talent development, level 01",
+        "Talent development, level 02",
+        "Talent development, level 03",
+        "Something else",
+      ],
+      submit: "Send enquiry",
+      sending: "Sending",
+      privacyNote: "We do not share your details with anyone.",
+      successKicker: "Received",
+      successTitle: "Thank you. It is with us.",
+      successBody: "We read every message and reply within one working day. If it is urgent, call",
+      again: "Send another",
+      errorDefault: "That did not send. Email us directly and we will pick it up.",
+      direct: "Direct",
+      studio: "Studio",
+      visits: "Visits",
+      visitsBody: "The clinic and the academy both run from the Baghdad studio. Appointments are needed for both.",
+    },
+  },
+  values: [
+    { n: "01", name: "Diagnosis first", line: "We do not sell a programme before we understand the problem. The first deliverable is usually uncomfortable." },
+    { n: "02", name: "Local, practical", line: "Advice that survives an Iraqi supply chain, an Iraqi payroll and an Iraqi hiring market." },
+    { n: "03", name: "Capability stays", line: "The work is done with your team, not around it, so the improvement outlives the engagement." },
+    { n: "04", name: "Measure it", line: "Every stage ends with a number agreed in advance. If it moved, we say so. If it did not, we say that too." },
+  ],
+};
 
-export const afterLevels = [
-  {
-    title: "Professional certification",
-    line: "A certificate that names the level completed and the competences assessed.",
+const ar: typeof en = {
+  brand: {
+    name: "Iraq Talent",
+    email: "hello@iraqtalent.iq",
+    phone: "+964 770 000 0000",
+    city: "بغداد، العراق",
+    hours: "الأحد إلى الخميس، ٩:٠٠ إلى ١٧:٠٠",
   },
-  {
-    title: "Employment introductions",
-    line: "Introductions to employers in our consulting network, matched to the specialisation.",
+  header: {
+    book: "احجز استشارة",
+    programs: "استكشف البرامج",
+    menu: "القائمة",
+    close: "إغلاق",
+    country: "IQ",
   },
-  {
-    title: "Workplace support",
-    line: "Follow up in the first months of a new role, because that is where the learning gets tested.",
+  nav: [
+    { label: "الاستشارات الإدارية", to: "/consulting", hash: undefined },
+    { label: "تطوير الكفاءات", to: "/academy", hash: undefined },
+    { label: "العيادة الإدارية", to: "/consulting", hash: "clinic" },
+    { label: "من نحن", to: "/about", hash: undefined },
+    { label: "تواصل معنا", to: "/contact", hash: undefined },
+  ],
+  hero: {
+    lines: [
+      [{ text: "نبني" }, { text: "شركات", accent: true }, { text: "أفضل." }],
+      [{ text: "ونصنع" }, { text: "قادة", accent: true }, { text: "أفضل." }],
+    ],
+    plain: "نبني شركات أفضل. ونصنع قادة أفضل.",
+    sub: "استشارات إدارية وتطوير كفاءات للشركات والأفراد في عموم العراق.",
+    microLeft: ["مقرّنا بغداد", "نعمل في العراق كله"],
+    microRight: ["قسمان", "ممارسة واحدة"],
   },
-] as const;
+  paths: {
+    title: "بابان. اختر الباب الذي تقف عنده.",
+    note: "الشركات والأفراد يحتاجون جانبين مختلفين من عملنا",
+    items: [
+      {
+        n: "٠١",
+        kicker: "للشركات",
+        title: "الاستشارات الإدارية",
+        line: "نحدّد ما يعيق الشركة، ونصلحه مع من يديرها، ثم نحافظ على النتيجة.",
+        points: ["العيادة الإدارية", "ثماني ممارسات استشارية", "من ستة أسابيع إلى اثني عشر شهراً"],
+        to: "/consulting",
+        cta: "اطّلع على العمل الاستشاري",
+      },
+      {
+        n: "٠٢",
+        kicker: "للأفراد",
+        title: "تطوير الكفاءات",
+        line: "ابدأ مجاناً في المستوى التأسيسي، أو تخصّص عبر تقييم، أو انتقل إلى الإدارة والقيادة.",
+        points: ["المستوى الأول مجاني", "شهادة عند الإتمام", "تعريف بفرص العمل"],
+        to: "/academy",
+        cta: "اطّلع على المستويات الثلاثة",
+      },
+    ],
+  },
+  services: {
+    eyebrow: "خدماتنا",
+    title: "ثماني ممارسات، وتشخيص واحد.",
+    body: "معظم المشكلات تصل إلينا وكأنها مشكلة مبيعات أو نقص في الفريق. نبدأ بالعيادة الإدارية، ونكتب ما نجده، ثم نُدخل الممارسة المناسبة.",
+    readMore: "اعرف المزيد",
+    cardKicker: "ابدأ من هنا",
+    cardTitle: "لا تعرف أيّ خدمة تحتاج؟",
+    cardBody: "لهذا وُجدت الجلسة الأولى. أحضِر المشكلة، لا الملخّص.",
+    cardCta: "احجز استشارة",
+  },
+  practices: [
+    {
+      n: "٠١",
+      name: "الاستشارات الإدارية",
+      line: "كيف تُنظَّم الشركة وتُقاس وتُدار.",
+      detail: "الهيكل وصلاحيات القرار والتقارير والإيقاع التشغيلي الذي يجعل الشركة قابلة للتوقع.",
+      img: "/assets/svc-1.jpg",
+    },
+    {
+      n: "٠٢",
+      name: "الاستشارات المالية",
+      line: "النقد والتكاليف والأرقام التي يحتاجها المالك فعلاً.",
+      detail: "الحسابات الإدارية واقتصاديات الوحدة والموازنات وحزمة تقارير يستطيع مجلس الإدارة أن يبني قراره عليها.",
+      img: "/assets/svc-2.jpg",
+    },
+    {
+      n: "٠٣",
+      name: "الاستشارات الاستثمارية",
+      line: "اختبر الفرصة قبل أن يتحرك المال.",
+      detail: "قياس السوق ودراسة الجدوى وفحص الشركاء وملف موثّق لصالح الاستثمار أو ضدّه.",
+      img: "/assets/svc-3.jpg",
+    },
+    {
+      n: "٠٤",
+      name: "استراتيجية التسويق",
+      line: "مَن تخدم، وماذا تقول، وأين تحضر.",
+      detail: "التموضع وتصميم العرض وخطة القنوات وتوزيع الميزانية الناتج عنها.",
+      img: "/assets/svc-4.jpg",
+    },
+    {
+      n: "٠٥",
+      name: "تطوير المبيعات",
+      line: "خط الصفقات والتسعير وفريق يُغلق.",
+      detail: "تصميم المناطق والأهداف، والانضباط في التسعير، وتدريب المكالمات، وتوقّع يصمد.",
+      img: "/assets/svc-5.jpg",
+    },
+    {
+      n: "٠٦",
+      name: "الموارد البشرية",
+      line: "الأدوار والرواتب والأداء الذي يصمد.",
+      detail: "تصميم الهيكل التنظيمي وبناء الأدوار ونطاقات الرواتب والتقييم والسياسات المحيطة بها.",
+      img: "/assets/svc-6.jpg",
+    },
+    {
+      n: "٠٧",
+      name: "الاستشارات القانونية",
+      line: "العقود والامتثال وهيكل الشركة.",
+      detail: "الاتفاقيات التجارية والتراخيص والامتثال العمالي وأسئلة الهيكل التي تسبق النمو.",
+      img: "/assets/svc-7.jpg",
+    },
+    {
+      n: "٠٨",
+      name: "العمليات وسلاسل الإمداد",
+      line: "الشراء والمخزون واللوجستيات وكلفة التأخير.",
+      detail: "التوريد وسياسة المخزون وتدفق المخازن والنقل ومستويات الخدمة ورأس المال العامل المحتجز فيها.",
+      img: "/assets/svc-8.jpg",
+    },
+  ],
+  clinic: {
+    title: "العيادة الإدارية، في ثلاث مراحل.",
+    sub: "كل عمل استشاري يبدأ من هنا. لا يُنفَّذ شيء قبل أن يُعتمد التشخيص كتابةً.",
+    cta: "كيف تعمل العيادة",
+    note: "الزيارات بموعد مسبق، بغداد",
+    stages: [
+      {
+        n: "٠١",
+        name: "التشخيص الإداري",
+        short: "حدّد القيد الحقيقي",
+        line: "نظرة منظّمة على الأرقام والأشخاص والسوق والفجوات بينها.",
+        points: ["مراجعة تجارية ومالية", "مقابلات على كل المستويات", "تشخيص مكتوب"],
+        weeks: "٢ إلى ٤ أسابيع",
+      },
+      {
+        n: "٠٢",
+        name: "تنفيذ الحلول وتقييمها",
+        short: "ابنِ الحل مع فريقك",
+        line: "نبني الحل مع فريقك، ثم نقيسه مقابل أهداف اتُّفق عليها مسبقاً.",
+        points: ["خطة مرتبة بالأولوية", "مسؤولون من داخل الشركة", "مراجعات مرحلية"],
+        weeks: "٣ إلى ٩ أشهر",
+      },
+      {
+        n: "٠٣",
+        name: "التحسين والتطوير",
+        short: "ثبّت النتيجة",
+        line: "ما نجح يُعتمد إجراءً قياسياً، وما لم ينجح يُعدّل، وتتكرر الدورة.",
+        points: ["توثيق الإجراءات", "تسليم للمديرين", "قياس فصلي"],
+        weeks: "مستمر",
+      },
+    ],
+  },
+  reach: {
+    eyebrow: "أين نعمل",
+    title: "بغداد مقرّنا. والعمل في عموم العراق.",
+    body: "مستشارونا ينتقلون إلى العميل، لا العكس. تُنفَّذ الأعمال في الموقع في بغداد وأربيل والبصرة والسليمانية. وتُستضاف العيادة الإدارية والأكاديمية في بغداد.",
+    cta: "رتّب جلسة نقاش",
+    cities: ["بغداد", "أربيل", "البصرة", "السليمانية"],
+  },
+  levels: {
+    title: "تطوير الكفاءات، في ثلاثة مستويات.",
+    sub: "المستوى الأول متاح للجميع. والثاني بالتقييم. والثالث يستقبل المتخصصين ذوي الخبرة مباشرة، دون شرط إتمام المستوى الثاني.",
+    free: "مجاني",
+    paid: "مدفوع",
+    noFee: "بلا رسوم",
+    feeQuoted: "الرسوم تُحدَّد لكل دفعة",
+    levelLabel: "المستوى",
+    items: [
+      {
+        n: "٠١",
+        name: "التأسيس",
+        status: "Free",
+        line: "مدخل إلى تخصصات إدارة الأعمال، وطريقة لاكتشاف العمل الذي يناسبك.",
+        body: "ست جلسات مسائية تغطي الوظائف الأساسية في الشركة: كيف يتحرك المال، وكيف يُبنى البيع، وكيف يُدار الناس. لا يشترط دراسة سابقة، ولا يلزمك المتابعة.",
+        points: ["تسجيل مفتوح بلا تقييم", "يُدرَّس بالعربية والإنجليزية", "جلسات مسائية للموظفين", "شهادة حضور"],
+        img: "/assets/lvl-1.jpg",
+        cta: "احجز مقعداً",
+      },
+      {
+        n: "٠٢",
+        name: "التخصص",
+        status: "Paid",
+        line: "تدريب أكاديمي وعملي لمن يُختارون وفق القدرة والاهتمام.",
+        body: "تخصص واحد، يُدرَّس بمستوى مهني على يد مستشارين يمارسونه أسبوعياً. يُختار المشاركون عبر تقييم حتى يعمل الصف بمستوى واحد.",
+        points: ["دخول عبر تقييم", "يدرّسه مستشارون ممارسون", "حالات عملاء حقيقية", "شهادة مهنية عند الإتمام"],
+        img: "/assets/lvl-2.jpg",
+        cta: "تقدّم للتقييم",
+      },
+      {
+        n: "٠٣",
+        name: "الإدارة والقيادة",
+        status: "Paid",
+        line: "للمتخصصين ذوي الخبرة الذين يستعدون لإدارة الفرق والميزانيات والقرارات.",
+        body: "لمن أتقن العمل وأصبح على وشك أن يصبح مسؤولاً عن أداء الآخرين. الدخول مستقل عن المستوى الثاني.",
+        points: [
+          "دخول مستقل دون المستوى الثاني",
+          "حالات على مشكلات أعمال حقيقية",
+          "متابعة تدريبية في الربع الأول",
+          "شهادة وتعريف بفرص العمل ودعم في مكان العمل",
+        ],
+        img: "/assets/lvl-3.jpg",
+        cta: "تقدّم للمستوى الثالث",
+      },
+    ],
+    after: [
+      { title: "الشهادة المهنية", line: "شهادة تذكر المستوى المكتمل والكفايات التي جرى تقييمها." },
+      { title: "التعريف بفرص العمل", line: "تعريف بأصحاب عمل في شبكة استشاراتنا، بما يناسب التخصص." },
+      { title: "الدعم في مكان العمل", line: "متابعة في الأشهر الأولى من الدور الجديد، فهناك تُختبر المعرفة." },
+    ],
+  },
+  founder: {
+    eyebrow: "لماذا بدأنا",
+    title: "النصيحة رخيصة. أما التشخيص فليس كذلك.",
+    p1: "لا يعاني العراق من نقص في المستشارين الذين يصلون بعرض تقديمي وقالب جاهز. ما ينقصه أناس يجلسون داخل العمل مدة كافية ليجدوا القيد الحقيقي، بما فيه ما لا يرغب أحد في قوله بصوت عالٍ.",
+    p2: "أسّسنا Iraq Talent لتشغيل نصفَي المشكلة معاً. تحصل الشركات على تشخيص قابل للتنفيذ، ويحصل الأفراد على التدريب الذي يجعلهم جديرين بالتوظيف. ولا يعمل أي نصف دون الآخر.",
+    signName: "الشركاء المؤسسون",
+    signRole: "Iraq Talent، بغداد",
+  },
+  evidence: {
+    facts: [
+      { v: "٩٤٪", l: "من الموظفين يقولون إنهم يبقون مدة أطول في مؤسسة تستثمر في تعلّمهم" },
+      { v: "×٢", l: "الشركات التي تستثمر في التطوير تبلغ أهدافها باحتمال مضاعف" },
+      { v: "+١٠٪", l: "زيادة في الإنتاجية تُسجَّل عادةً عندما يتلقى الفريق تدريباً متسقاً وعالي الجودة" },
+    ],
+    note: "أبحاث قطاعية منشورة عن التدريب والاحتفاظ بالموظفين",
+  },
+  close: {
+    eyebrow: "جاهزون عندما تكون جاهزاً",
+    title: "ابدأ بتشخيص، أو ابدأ ببرنامج.",
+    primary: "احجز استشارة",
+    secondary: "استكشف البرامج",
+  },
+  footer: {
+    blurb: "استشارات إدارية وتطوير كفاءات، من بغداد، ونعمل في عموم العراق.",
+    browse: "تصفّح",
+    divisions: "الأقسام",
+    talk: "لنتحدث",
+    clinic: "العيادة الإدارية",
+    levels: "المستويات ١ إلى ٣",
+    rights: "جميع الحقوق محفوظة.",
+    privacy: "الخصوصية",
+    terms: "الشروط",
+  },
+  menu: {
+    talk: "تحدّث إلينا",
+    studio: "المكتب",
+    blurb: "قسمان، ممارسة واحدة. استشارات للشركات وتطوير للأفراد.",
+  },
+  pages: {
+    consulting: {
+      eyebrow: "الاستشارات الإدارية",
+      title: "ثماني ممارسات، وتشخيص واحد.",
+      intro:
+        "يبدأ العمل الاستشاري في العيادة الإدارية. ننظر في الأرقام والأشخاص والسوق، ونكتب ما نجده، ثم نُدخل الممارسة المناسبة.",
+      primary: "احجز استشارة",
+      secondary: "كيف تعمل العيادة",
+      clinicEyebrow: "العيادة الإدارية",
+      clinicTitle: "ثلاث مراحل، بهذا الترتيب.",
+      clinicBody:
+        "العيادة هي الباب الأول لكل عمل استشاري. لا يُنفَّذ شيء قبل اعتماد التشخيص كتابةً، ولا يُعدّ العمل منتهياً قبل أن يقول القياس إن النتيجة تحركت.",
+      listTitle: "ما تغطيه كل ممارسة",
+      listNote: "يُحدَّد النطاق بعد التشخيص. تمتد الأعمال من ستة أسابيع إلى اثني عشر شهراً.",
+      closeEyebrow: "ابدأ بالتشخيص",
+    },
+    academy: {
+      eyebrow: "تطوير الكفاءات",
+      title: "ثلاثة مستويات بين أول وظيفة وأول فريق.",
+      intro:
+        "بعض الناس يحتاجون مدخلاً إلى الأعمال، وبعضهم يحتاج تخصصاً، وآخرون يحتاجون أن يتعلموا إدارة الآخرين. صُمّمت الأكاديمية على ثلاثة مستويات حتى لا يبدأ أحد من الطرف الخطأ.",
+      primary: "تقدّم إلى مستوى",
+      afterEyebrow: "بعد الشهادة",
+      afterTitle: "ينتهي المستوى. ولا ينتهي الدعم.",
+      apply: "تقدّم إلى المستوى",
+      closeEyebrow: "المستوى الأول مجاني",
+    },
+    about: {
+      eyebrow: "عن Iraq Talent",
+      title: "قسمان، وفكرة واحدة عن العمل الجيد.",
+      intro:
+        "لا تفشل الشركات لأنها تفتقر إلى الطموح، بل لأن أحداً لم يكتب ما يحدث فعلاً، ولأن من يستطيع الإصلاح لم يتدرّب عليه. نعمل على النصفين.",
+      divOne: "القسم الأول",
+      divOneTitle: "الاستشارات الإدارية",
+      divOneBody:
+        "الاستشارات الإدارية والمالية والاستثمارية والتسويقية وتطوير المبيعات والموارد البشرية والقانونية والعمليات، تُقدَّم عبر العيادة الإدارية. العيادة هي العمل الأساسي: تشخيص، ثم تنفيذ، ثم تحسين.",
+      divOneLink: "اطّلع على الممارسات الثماني",
+      divTwo: "القسم الثاني",
+      divTwoTitle: "تطوير الكفاءات",
+      divTwoBody:
+        "ثلاثة مستويات تعليمية: مستوى تأسيسي مجاني لكل من يريد فهم الأعمال، ومستوى تخصص مدفوع لمن يُختارون وفق القدرة، ومستوى قيادي للمتخصصين الذين سيديرون فرقاً. ويأتي مع المستويين الثاني والثالث شهادة وتعريف بفرص العمل ودعم في مكان العمل.",
+      divTwoLink: "اطّلع على المستويات الثلاثة",
+      valuesTitle: "كيف نعمل",
+      valuesNote: "أربع قواعد يقوم عليها عملنا",
+      direct: "مباشرة",
+      closeEyebrow: "اعمل معنا",
+    },
+    contact: {
+      eyebrow: "تواصل معنا",
+      title: "حدّثنا عمّا يحدث.",
+      intro:
+        "نموذج واحد للقسمين. اذكر إن كنت تكتب عن مشكلة في شركة أو عن برنامج، وسنوجّه رسالتك إلى الشخص المناسب. نجيب خلال يوم عمل.",
+      name: "الاسم",
+      namePlaceholder: "الاسم الكامل",
+      company: "الشركة",
+      companyHint: "اتركه فارغاً إن كنت تكتب بصفتك فرداً.",
+      companyPlaceholder: "اسم الشركة",
+      email: "البريد الإلكتروني",
+      emailPlaceholder: "name@company.com",
+      topic: "موضوع الرسالة",
+      message: "ما الذي يحدث",
+      messageHint: "فقرة تكفي. والأرقام تساعد.",
+      messagePlaceholder: "صف الوضع والجدول الزمني والمعنيين.",
+      interests: [
+        "الاستشارات الإدارية",
+        "العيادة الإدارية",
+        "تطوير الكفاءات، المستوى ١",
+        "تطوير الكفاءات، المستوى ٢",
+        "تطوير الكفاءات، المستوى ٣",
+        "موضوع آخر",
+      ],
+      submit: "أرسل الرسالة",
+      sending: "جارٍ الإرسال",
+      privacyNote: "لا نشارك بياناتك مع أي طرف.",
+      successKicker: "وصلتنا",
+      successTitle: "شكراً لك. الرسالة عندنا.",
+      successBody: "نقرأ كل رسالة ونجيب خلال يوم عمل. وإن كان الأمر عاجلاً، اتصل على",
+      again: "أرسل رسالة أخرى",
+      errorDefault: "لم تُرسل الرسالة. راسلنا بالبريد مباشرة وسنلتقطها.",
+      direct: "مباشرة",
+      studio: "المكتب",
+      visits: "الزيارات",
+      visitsBody: "تعمل العيادة والأكاديمية من مكتب بغداد. يُشترط الحجز لكليهما.",
+    },
+  },
+  values: [
+    { n: "٠١", name: "التشخيص أولاً", line: "لا نبيع برنامجاً قبل أن نفهم المشكلة. أول مُخرَج يكون غالباً غير مريح." },
+    { n: "٠٢", name: "محلي وعملي", line: "نصيحة تصمد أمام سلسلة توريد عراقية ورواتب عراقية وسوق توظيف عراقي." },
+    { n: "٠٣", name: "القدرة تبقى", line: "العمل يُنجز مع فريقك لا من حوله، فيبقى التحسن بعد انتهاء الاتفاق." },
+    { n: "٠٤", name: "قِسْه", line: "كل مرحلة تنتهي برقم اتُّفق عليه مسبقاً. إن تحرك قلنا ذلك، وإن لم يتحرك قلناه أيضاً." },
+  ],
+};
 
-export const cities = ["Baghdad", "Erbil", "Basra", "Sulaymaniyah"] as const;
-
-export const facts = [
-  {
-    v: "94%",
-    l: "of employees say they would stay longer with an organisation that invests in their learning",
-  },
-  {
-    v: "2x",
-    l: "companies that invest in development are twice as likely to meet their business goals",
-  },
-  {
-    v: "10%+",
-    l: "productivity gain is typically reported when teams get consistent, high quality training",
-  },
-] as const;
-
-export const values = [
-  {
-    n: "01",
-    name: "Diagnosis first",
-    line: "We do not sell a programme before we understand the problem. The first deliverable is usually uncomfortable.",
-  },
-  {
-    n: "02",
-    name: "Local, practical",
-    line: "Advice that survives an Iraqi supply chain, an Iraqi payroll and an Iraqi hiring market.",
-  },
-  {
-    n: "03",
-    name: "Capability stays",
-    line: "The work is done with your team, not around it, so the improvement outlives the engagement.",
-  },
-  {
-    n: "04",
-    name: "Measure it",
-    line: "Every stage ends with a number agreed in advance. If it moved, we say so. If it did not, we say that too.",
-  },
-] as const;
-
-export const marqueeItems = [
-  "Management consulting",
-  "Financial consulting",
-  "Investment advisory",
-  "Marketing strategy",
-  "Sales development",
-  "Human resources",
-  "Legal advisory",
-  "Foundation level",
-  "Specialization level",
-  "Management and leadership",
-] as const;
+export const copy = { en, ar };
+export type Copy = typeof en;

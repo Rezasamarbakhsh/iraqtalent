@@ -1,38 +1,22 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { SiteFooter, SiteHeader } from "../components/site/chrome";
-import { Clinic, Close, Evidence, Founder, Hero, Levels, Paths, Reach, Services } from "../components/site/home-sections";
+import { HomePage } from "../components/site/pages";
+import { copy } from "../content/site";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "Iraq Talent | Building better businesses, developing better leaders" },
-      {
-        name: "description",
-        content:
-          "Iraq Talent helps companies diagnose what holds them back and develops the people who carry the business forward. Business consulting and talent development, Baghdad, Iraq.",
-      },
+      { name: "description", content: "Business consulting and talent development for companies and people across Iraq. Baghdad based, working nationwide." },
+      { property: "og:title", content: "Iraq Talent | Building better businesses, developing better leaders" },
+      { property: "og:description", content: "Business consulting and talent development for companies and people across Iraq. Baghdad based, working nationwide." },
+      { property: "og:locale", content: "en_GB" },
+    ],
+    links: [
+      { rel: "alternate", hrefLang: "en", href: "/" },
+      { rel: "alternate", hrefLang: "ar", href: "/ar" },
+      { rel: "alternate", hrefLang: "x-default", href: "/" },
     ],
   }),
-  component: Home,
+  component: () => <HomePage copy={copy.en} lang="en" />,
 });
-
-function Home() {
-  return (
-    <>
-      <SiteHeader />
-      <main>
-        <Hero />
-        <Paths />
-        <Services />
-        <Clinic />
-        <Levels />
-        <Reach />
-        <Founder />
-        <Evidence />
-        <Close />
-      </main>
-      <SiteFooter />
-    </>
-  );
-}

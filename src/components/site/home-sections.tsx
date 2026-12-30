@@ -1,9 +1,17 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 
-import { afterLevels, clinic, facts, heroReel, levels, paths, practices } from "../../content/site";
+import { heroImages, pathIn, type Copy, type Lang } from "../../content/site";
 
 const d = (ms: number): CSSProperties => ({ animationDelay: `${ms}ms` });
+
+export function Arrow({ className = "" }: { className?: string }) {
+  return (
+    <span aria-hidden className={`arrow inline-block ${className}`}>
+      ↗
+    </span>
+  );
+}
 
 /* ------------------------------------------------------------------ hero --- */
 
@@ -21,7 +29,7 @@ function HeroReel() {
       return;
     }
     const id = window.setInterval(() => {
-      setIndex((i) => (i + 1) % heroReel.length);
+      setIndex((i) => (i + 1) % heroImages.length);
     }, 5200);
     return () => window.clearInterval(id);
   }, []);
@@ -42,77 +50,91 @@ function HeroReel() {
 
   return (
     <div className="absolute inset-0" aria-hidden>
-      {heroReel.map((src, i) => (
+      {heroImages.map((src, i) => (
         <img
           key={src}
           src={src}
           alt=""
           loading={i === 0 ? "eager" : "lazy"}
-          className={`hero-reel absolute inset-0 h-full w-full object-cover ${
-            i === index ? "hero-reel--on" : ""
-          } ${still ? "hero-reel--still" : ""}`}
+          className={`hero-reel absolute inset-0 h-full w-full object-cover ${i === index ? "hero-reel--on" : ""} ${
+            still ? "hero-reel--still" : ""
+          }`}
         />
       ))}
     </div>
   );
 }
 
-type HeadWord = { text: string; accent?: boolean };
+const TYPE_BASE = 110;
+const TYPE_STEP = 22;
 
-const HEADLINE: HeadWord[][] = [
-  [{ text: "Building" }, { text: "better", accent: true }, { text: "businesses." }],
-  [{ text: "Developing" }, { text: "better", accent: true }, { text: "leaders." }],
-];
+function TypedHeadline({ copy, lang }: { copy: Copy; lang: Lang }) {
+  // Arabic letters join contextually, so splitting them into per-character
+  // spans would break the script. Arabic reveals word by word instead.
+  if (lang === "ar") {
+    let n = 0;
+    return (
+      <h1 className="display mx-auto max-w-[56rem]">
+        {copy.hero.lines.map((words, li) => (
+          <span key={li} className="ty-line">
+            {words.map((word, wi) => {
+              const delay = TYPE_BASE + n * 140;
+              n += 1;
+              return (
+                <span key={wi} className="w-mask me-[0.28em]">
+                  <span
+                    className={`w-in ${word.accent ? "text-orange" : ""}`}
+                    style={{ animationDelay: `${delay}ms` }}
+                  >
+                    {word.text}
+                  </span>
+                </span>
+              );
+            })}
+          </span>
+        ))}
+      </h1>
+    );
+  }
 
-const TYPE_BASE = 110; // ms before the first character
-const TYPE_STEP = 22; // ms between characters
-
-// Flat character timeline across both lines, so line two carries on typing
-// where line one stopped.
-const TYPED = (() => {
-  let n = 0;
-  return HEADLINE.map((words) =>
+  let index = 0;
+  const lines = copy.hero.lines.map((words) =>
     words.map((word) => {
       const chars = Array.from(word.text).map((ch) => {
-        const delay = TYPE_BASE + n * TYPE_STEP;
-        n += 1;
+        const delay = TYPE_BASE + index * TYPE_STEP;
+        index += 1;
         return { ch, delay };
       });
-      n += 1; // a beat for the space
+      index += 1;
       return { ...word, chars };
     }),
   );
-})();
-
-const TYPE_DONE = TYPE_BASE + (TYPED.flat().reduce((sum, w) => sum + w.chars.length + 1, 0) - 1) * TYPE_STEP;
-
-function TypedHeadline() {
   return (
     <h1 className="display mx-auto max-w-[56rem]">
-      {/* Real sentence for search engines and screen readers; the split
-          characters below are the visual typing effect only. */}
-      <span className="sr-only">Building better businesses. Developing better leaders.</span>
+      <span className="sr-only">{copy.hero.plain}</span>
       <span aria-hidden="true">
-      {TYPED.map((words, li) => (
-        <span key={li} className="ty-line">
-          {words.map((word, wi) => (
-            <span key={wi} className={`ty-word ${word.accent ? "text-orange" : ""}`}>
-              {word.chars.map((c, ci) => (
-                <span key={ci} className="ty-char" style={{ animationDelay: `${c.delay}ms` }}>
-                  {c.ch}
+        {lines.map((words, li) => (
+          <span key={li} className="ty-line">
+            {words.map((word, wi) => (
+              <span key={wi} className={word.accent ? "text-orange" : undefined}>
+                <span className="ty-word">
+                  {word.chars.map((c, ci) => (
+                    <span key={ci} className="ty-char" style={{ animationDelay: `${c.delay}ms` }}>
+                      {c.ch}
+                    </span>
+                  ))}
                 </span>
-              ))}
-              {wi < words.length - 1 ? <span className="ty-space"> </span> : null}
-            </span>
-          ))}
-        </span>
-      ))}
+                {wi < words.length - 1 ? <span className="ty-space"> </span> : null}
+              </span>
+            ))}
+          </span>
+        ))}
       </span>
     </h1>
   );
 }
 
-export function Hero() {
+export function Hero({ copy, lang }: { copy: Copy; lang: Lang }) {
   return (
     <section className="relative isolate min-h-[100dvh] overflow-hidden bg-deep text-white">
       <HeroReel />
@@ -121,25 +143,28 @@ export function Hero() {
       <div className="shell relative z-10 flex min-h-[100dvh] flex-col pb-8 pt-24 md:pt-28">
         <div className="flex-1" />
         <div className="mx-auto w-full max-w-[56rem] text-center">
-          <TypedHeadline />
+          <TypedHeadline copy={copy} lang={lang} />
 
-          <div className="mx-auto mt-8 h-px w-28 md:w-36 w-rule" style={{ animationDelay: `${TYPE_DONE + 120}ms` }} />
+          <div className="mx-auto mt-8 h-px w-28 md:w-36 w-rule" style={{ animationDelay: "1500ms" }} />
 
-          <p className="reveal mx-auto mt-7 max-w-[44ch] text-[clamp(0.95rem,1.1vw,1.08rem)] leading-relaxed text-white/80" style={d(TYPE_DONE + 260)}>
-            Business consulting and talent development for companies and people across Iraq.
+          <p
+            className="reveal mx-auto mt-7 max-w-[44ch] text-[clamp(0.95rem,1.1vw,1.08rem)] leading-relaxed text-white/80"
+            style={d(1600)}
+          >
+            {copy.hero.sub}
           </p>
         </div>
 
         <div className="mt-12 flex items-end justify-between gap-6 md:mt-16">
           <p className="micro leading-[1.7] text-white/70">
-            Baghdad based
+            {copy.hero.microLeft[0]}
             <br />
-            Iraq wide
+            {copy.hero.microLeft[1]}
           </p>
-          <p className="micro text-right leading-[1.7] text-white/50">
-            Two divisions
+          <p className="micro text-end leading-[1.7] text-white/50">
+            {copy.hero.microRight[0]}
             <br />
-            One practice
+            {copy.hero.microRight[1]}
           </p>
         </div>
       </div>
@@ -149,22 +174,22 @@ export function Hero() {
 
 /* ----------------------------------------------------------------- paths --- */
 
-export function Paths() {
+export function Paths({ copy, lang }: { copy: Copy; lang: Lang }) {
   return (
     <section className="panel-band border-b border-line py-20 md:py-28">
       <div className="shell">
         <div className="grid gap-5 md:grid-cols-[1.15fr_0.85fr] md:items-end md:gap-16">
-          <h2 className="h2 reveal max-w-[19ch] text-ink">Two doors. Pick the one you are standing at.</h2>
-          <p className="micro reveal max-w-[30ch] text-muted md:justify-self-end md:pb-2 md:text-right" style={d(80)}>
-            Companies and individuals use different parts of this practice
+          <h2 className="h2 reveal max-w-[19ch] text-ink">{copy.paths.title}</h2>
+          <p className="micro reveal max-w-[30ch] text-muted md:justify-self-end md:pb-2 md:text-end" style={d(80)}>
+            {copy.paths.note}
           </p>
         </div>
 
         <div className="mt-12 grid gap-4 md:mt-14 md:grid-cols-2 md:gap-6">
-          {paths.map((path, i) => (
+          {copy.paths.items.map((path, i) => (
             <Link
               key={path.title}
-              to={path.to}
+              to={pathIn(lang, path.to)}
               className="group reveal relative flex min-h-[320px] flex-col justify-between overflow-hidden rounded-[28px] border border-line bg-surface p-7 shadow-[0_24px_60px_-46px_rgba(15,26,47,0.6)] transition-all duration-300 hover:-translate-y-1 hover:border-line-strong md:min-h-[360px] md:p-10"
               style={d(i * 110)}
             >
@@ -188,7 +213,7 @@ export function Paths() {
                 <div className="mt-8 flex items-center gap-3">
                   <span className="text-[0.95rem] font-medium text-ink">{path.cta}</span>
                   <span className="grid h-9 w-9 place-items-center rounded-full border border-line-strong text-ink transition-all duration-300 group-hover:border-orange group-hover:bg-orange group-hover:text-on-orange">
-                    ↗
+                    <Arrow />
                   </span>
                 </div>
               </div>
@@ -202,50 +227,51 @@ export function Paths() {
 
 /* -------------------------------------------------------------- services --- */
 
-export function Services() {
+export function Services({ copy, lang }: { copy: Copy; lang: Lang }) {
   return (
     <section id="services" className="scroll-mt-24 bg-paper py-20 md:py-28">
       <div className="shell">
         <div className="grid gap-8 md:grid-cols-[1.15fr_0.85fr] md:items-end md:gap-16">
           <div>
-            <p className="micro reveal text-muted">Our services</p>
+            <p className="micro reveal text-muted">{copy.services.eyebrow}</p>
             <h2 className="h2 reveal mt-5 max-w-[18ch] text-ink" style={d(80)}>
-              Seven practices, run through one diagnosis.
+              {copy.services.title}
             </h2>
           </div>
           <p className="body reveal max-w-[46ch] text-muted" style={d(150)}>
-            Most problems arrive looking like a sales problem or a staffing problem. We start with the management clinic,
-            write down what we find, and then bring in the practice that fits.
+            {copy.services.body}
           </p>
         </div>
 
         <div className="mt-12 grid gap-4 md:mt-16 md:grid-cols-3 md:gap-5">
-          {practices.map((p, i) => (
+          {copy.practices.map((practice, i) => (
             <Link
-              key={p.n}
-              to="/consulting"
+              key={practice.n}
+              to={pathIn(lang, "/consulting")}
               className="group reveal flex flex-col overflow-hidden rounded-[24px] border border-line bg-surface transition-all duration-300 hover:-translate-y-1 hover:border-line-strong"
               style={d(i * 60)}
             >
               <div className="relative aspect-[4/3] overflow-hidden bg-navy">
                 <img
-                  src={p.img}
+                  src={practice.img}
                   alt=""
                   loading="lazy"
                   className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
                 />
-                <span className="tabular absolute left-4 top-4 rounded-full bg-deep/70 px-2.5 py-1 text-[0.62rem] font-semibold text-white backdrop-blur">
-                  {p.n}
+                <span className="tabular absolute start-4 top-4 rounded-full bg-deep/70 px-2.5 py-1 text-[0.62rem] font-semibold text-white backdrop-blur">
+                  {practice.n}
                 </span>
               </div>
               <div className="flex flex-1 flex-col justify-between p-5 md:p-6">
                 <div>
-                  <h3 className="h3 text-ink">{p.name}</h3>
-                  <p className="body mt-2 text-muted">{p.line}</p>
+                  <h3 className="h3 text-ink">{practice.name}</h3>
+                  <p className="body mt-2 text-muted">{practice.line}</p>
                 </div>
                 <div className="mt-5 flex items-center gap-2">
-                  <span className="micro text-faint transition-colors group-hover:text-orange">Read more</span>
-                  <span className="transition-transform duration-300 group-hover:translate-x-1">→</span>
+                  <span className="micro text-faint transition-colors group-hover:text-orange">
+                    {copy.services.readMore}
+                  </span>
+                  <Arrow className="transition-transform duration-300 group-hover:translate-x-1" />
                 </div>
               </div>
             </Link>
@@ -253,20 +279,16 @@ export function Services() {
 
           <div className="reveal flex flex-col justify-between rounded-[24px] bg-deep p-6 text-white md:p-8" style={d(420)}>
             <div>
-              <p className="micro text-muted-light">Start here</p>
-              <h3 className="h3 mt-4 text-white">Not sure which one you need?</h3>
-              <p className="body mt-3 max-w-[34ch] text-white/65">
-                That is what the first conversation is for. Bring the problem, not the brief.
-              </p>
+              <p className="micro text-muted-light">{copy.services.cardKicker}</p>
+              <h3 className="h3 mt-4 text-white">{copy.services.cardTitle}</h3>
+              <p className="body mt-3 max-w-[34ch] text-white/65">{copy.services.cardBody}</p>
             </div>
             <Link
-              to="/contact"
-              className="group mt-8 inline-flex items-center gap-3 rounded-full bg-orange px-6 py-3 text-[var(--c-on-orange)]"
+              to={pathIn(lang, "/contact")}
+              className="group mt-8 inline-flex items-center gap-3 rounded-full bg-orange px-6 py-3 text-on-orange"
             >
-              <span className="micro">Book a consultation</span>
-              <span className="transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-1">
-                ↗
-              </span>
+              <span className="micro">{copy.services.cardCta}</span>
+              <Arrow className="transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-1" />
             </Link>
           </div>
         </div>
@@ -277,36 +299,32 @@ export function Services() {
 
 /* ---------------------------------------------------------------- clinic --- */
 
-export function Clinic() {
+export function Clinic({ copy, lang }: { copy: Copy; lang: Lang }) {
   return (
     <section className="rounded-[32px] bg-deep py-20 text-white md:rounded-[48px] md:py-28">
       <div className="shell">
         <div className="flex flex-wrap items-end justify-between gap-8">
-          <h2 className="h2 reveal max-w-[18ch] text-white">
-            The management clinic, in three stages.
-          </h2>
+          <h2 className="h2 reveal max-w-[18ch] text-white">{copy.clinic.title}</h2>
           <p className="body reveal max-w-[40ch] text-white/60" style={d(90)}>
-            Every consulting engagement starts here. Nothing is implemented until the diagnosis is agreed in writing.
+            {copy.clinic.sub}
           </p>
         </div>
 
         <div className="mt-14 grid gap-10 border-t border-white/15 pt-10 md:grid-cols-3 md:gap-8">
-          {clinic.map((stage, i) => (
+          {copy.clinic.stages.map((stage, i) => (
             <div key={stage.n} className="reveal relative" style={d(i * 110)}>
               <div className="flex items-baseline justify-between gap-4">
                 <span className="tabular text-[2.4rem] font-semibold leading-none text-white/20">{stage.n}</span>
                 <span className="micro rounded-full border border-white/20 px-3 py-1 text-white/60">{stage.weeks}</span>
               </div>
-              <h3 className="mt-6 text-[1.3rem] font-semibold leading-tight tracking-[-0.02em] text-white">
-                {stage.name}
-              </h3>
+              <h3 className="mt-6 text-[1.3rem] font-semibold leading-tight tracking-[-0.02em] text-white">{stage.name}</h3>
               <p className="micro mt-3 text-orange">{stage.short}</p>
               <p className="body mt-4 text-white/60">{stage.line}</p>
               <ul className="mt-5 space-y-2">
-                {stage.points.map((p) => (
-                  <li key={p} className="flex gap-3 text-[0.84rem] text-white/50">
+                {stage.points.map((point) => (
+                  <li key={point} className="flex gap-3 text-[0.84rem] text-white/50">
                     <span aria-hidden className="mt-[0.45rem] h-1 w-1 shrink-0 rounded-full bg-orange" />
-                    {p}
+                    {point}
                   </li>
                 ))}
               </ul>
@@ -316,13 +334,13 @@ export function Clinic() {
 
         <div className="mt-14 flex flex-wrap items-center gap-4">
           <Link
-            to="/consulting"
+            to={pathIn(lang, "/consulting")}
             className="group inline-flex items-center gap-3 rounded-full bg-white px-6 py-3.5 text-[#0f1a2f] transition-colors duration-200 hover:bg-orange hover:text-[#2a1707]"
           >
-            <span className="micro">How the clinic runs</span>
-            <span className="transition-transform duration-300 group-hover:translate-x-1">→</span>
+            <span className="micro">{copy.clinic.cta}</span>
+            <Arrow className="transition-transform duration-300 group-hover:translate-x-1" />
           </Link>
-          <p className="micro text-white/40">Visits by appointment, Baghdad</p>
+          <p className="micro text-white/40">{copy.clinic.note}</p>
         </div>
       </div>
     </section>
@@ -331,9 +349,10 @@ export function Clinic() {
 
 /* ----------------------------------------------------------------- reach --- */
 
-export function Reach() {
+export function Reach({ copy }: { copy: Copy }) {
+  const [baghdad, erbil, basra, sulaymaniyah] = copy.reach.cities;
   return (
-    <section className="bg-surface py-24 md:py-32">
+    <section className="bg-white py-24 md:py-32">
       <div className="shell grid items-center gap-16 md:grid-cols-2">
         <div className="orbit reveal" aria-hidden>
           <div className="orbit__ring" />
@@ -348,34 +367,33 @@ export function Reach() {
           <div className="orbit__spoke" style={{ rotate: "-135deg" }} />
 
           <span className="orbit__tag" style={{ left: "6%", top: "16%" }}>
-            Baghdad
+            {baghdad}
           </span>
           <span className="orbit__tag" style={{ right: "2%", top: "22%" }}>
-            Erbil
+            {erbil}
           </span>
           <span className="orbit__tag" style={{ left: "6%", bottom: "18%" }}>
-            Basra
+            {basra}
           </span>
           <span className="orbit__tag" style={{ right: "0%", bottom: "22%" }}>
-            Sulaymaniyah
+            {sulaymaniyah}
           </span>
         </div>
 
         <div>
-          <p className="micro reveal text-muted">Where we work</p>
+          <p className="micro reveal text-muted">{copy.reach.eyebrow}</p>
           <h2 className="h2 reveal mt-5 max-w-[16ch] text-ink" style={d(80)}>
-            Baghdad is home. The work is national.
+            {copy.reach.title}
           </h2>
           <p className="body reveal mt-6 max-w-[46ch] text-muted" style={d(140)}>
-            Our consultants travel to the client, not the other way around. Engagements run on site in Baghdad, Erbil,
-            Basra and Sulaymaniyah. The management clinic and the academy are hosted in Baghdad.
+            {copy.reach.body}
           </p>
-          <Link to="/contact" className="group mt-9 inline-flex flex-col gap-2">
-            <span className="text-[1.05rem] font-medium text-ink">Plan a conversation</span>
-            <span className="relative block h-px w-full overflow-hidden bg-navy/20">
+          <span className="group mt-9 inline-flex flex-col gap-2">
+            <span className="text-[1.05rem] font-medium text-ink">{copy.reach.cta}</span>
+            <span className="relative block h-px w-full overflow-hidden bg-line-strong">
               <span className="absolute inset-0 -translate-x-full bg-orange transition-transform duration-500 group-hover:translate-x-0" />
             </span>
-          </Link>
+          </span>
         </div>
       </div>
     </section>
@@ -384,24 +402,19 @@ export function Reach() {
 
 /* ---------------------------------------------------------------- levels --- */
 
-export function Levels() {
+export function Levels({ copy, lang }: { copy: Copy; lang: Lang }) {
   return (
     <section className="bg-paper py-20 md:py-28">
       <div className="shell">
         <div className="grid gap-8 md:grid-cols-[1.15fr_0.85fr] md:items-end md:gap-16">
-          <h2 className="h2 reveal max-w-[20ch] text-ink">
-            Talent development,
-            <br />
-            in three levels.
-          </h2>
+          <h2 className="h2 reveal max-w-[20ch] text-ink">{copy.levels.title}</h2>
           <p className="body reveal max-w-[46ch] text-muted" style={d(90)}>
-            Level 01 is open to anyone. Level 02 is by assessment. Level 03 takes experienced specialists straight in,
-            with no requirement to have done level 02.
+            {copy.levels.sub}
           </p>
         </div>
 
         <div className="mt-14 space-y-4 md:space-y-6">
-          {levels.map((level, i) => (
+          {copy.levels.items.map((level, i) => (
             <article
               key={level.n}
               className="reveal grid overflow-hidden rounded-[28px] border border-line bg-surface md:grid-cols-2"
@@ -409,8 +422,8 @@ export function Levels() {
             >
               <div className={`relative min-h-[240px] bg-navy md:min-h-[420px] ${i % 2 === 1 ? "md:order-2" : ""}`}>
                 <img src={level.img} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
-                <span className="absolute left-5 top-5 rounded-full bg-deep/70 px-3 py-1.5 text-[0.62rem] font-semibold uppercase tracking-[0.14em] text-white backdrop-blur">
-                  Level {level.n}
+                <span className="absolute start-5 top-5 rounded-full bg-deep/70 px-3 py-1.5 text-[0.62rem] font-semibold uppercase tracking-[0.14em] text-white backdrop-blur">
+                  {copy.levels.levelLabel} {level.n}
                 </span>
               </div>
 
@@ -422,20 +435,20 @@ export function Levels() {
                     </h3>
                     <span
                       className={`micro rounded-full px-3 py-1 ${
-                        level.status === "Free" ? "bg-orange text-[var(--c-on-orange)]" : "border border-line-strong text-faint"
+                        level.status === "Free" ? "bg-orange text-on-orange" : "border border-line-strong text-muted"
                       }`}
                     >
-                      {level.status}
+                      {level.status === "Free" ? copy.levels.free : copy.levels.paid}
                     </span>
                   </div>
                   <p className="body mt-4 max-w-[44ch] font-medium text-ink/85">{level.line}</p>
                   <p className="body mt-3 max-w-[46ch] text-muted">{level.body}</p>
 
                   <ul className="mt-6 grid gap-x-6 gap-y-2 sm:grid-cols-2">
-                    {level.points.map((p) => (
-                      <li key={p} className="flex gap-2.5 text-[0.82rem] leading-relaxed text-faint">
+                    {level.points.map((point) => (
+                      <li key={point} className="flex gap-2.5 text-[0.82rem] leading-relaxed text-muted">
                         <span aria-hidden className="mt-[0.42rem] h-1 w-1 shrink-0 rounded-full bg-orange" />
-                        {p}
+                        {point}
                       </li>
                     ))}
                   </ul>
@@ -443,14 +456,14 @@ export function Levels() {
 
                 <div className="mt-8 flex flex-wrap items-center gap-4">
                   <Link
-                    to="/academy"
+                    to={pathIn(lang, "/academy")}
                     className="group inline-flex items-center gap-2.5 rounded-full bg-navy px-6 py-3 text-white transition-colors duration-200 hover:bg-deep"
                   >
                     <span className="micro">{level.cta}</span>
-                    <span className="transition-transform duration-300 group-hover:translate-x-1">↗</span>
+                    <Arrow className="transition-transform duration-300 group-hover:translate-x-1" />
                   </Link>
                   <span className="text-[0.78rem] text-muted">
-                    {level.status === "Free" ? "No fee" : "Fee quoted per cohort"}
+                    {level.status === "Free" ? copy.levels.noFee : copy.levels.feeQuoted}
                   </span>
                 </div>
               </div>
@@ -458,8 +471,8 @@ export function Levels() {
           ))}
         </div>
 
-        <div className="mt-12 grid gap-8 border-t border-line pt-8 md:grid-cols-3">
-          {afterLevels.map((item, i) => (
+        <div className="mt-12 grid gap-8 border-t border-line-strong pt-8 md:grid-cols-3">
+          {copy.levels.after.map((item, i) => (
             <div key={item.title} className="reveal" style={d(i * 90)}>
               <h3 className="text-[1.02rem] font-semibold text-ink">{item.title}</h3>
               <p className="body mt-2 max-w-[38ch] text-muted">{item.line}</p>
@@ -473,26 +486,24 @@ export function Levels() {
 
 /* --------------------------------------------------------------- founder --- */
 
-export function Founder() {
+export function Founder({ copy }: { copy: Copy }) {
   return (
     <section className="rounded-b-[40px] bg-deep py-24 text-white md:rounded-b-[56px] md:py-32">
       <div className="shell">
         <div className="md:max-w-[62%]">
-          <p className="micro reveal text-muted-light">Why we started</p>
+          <p className="micro reveal text-muted-light">{copy.founder.eyebrow}</p>
           <h2 className="h2 reveal mt-6 text-white" style={d(80)}>
-            Advice is cheap. A diagnosis is not.
+            {copy.founder.title}
           </h2>
           <p className="body reveal mt-8 text-white/70" style={d(140)}>
-            Iraq has no shortage of consultants arriving with a deck and a template. What it lacks is people who will sit
-            in the business long enough to find the real constraint, including the ones nobody wants to say out loud.
+            {copy.founder.p1}
           </p>
           <p className="body reveal mt-5 text-white/70" style={d(200)}>
-            We started Iraq Talent to run the two halves of that problem together. Companies get a diagnosis they can act
-            on. Individuals get the training that makes them worth hiring. Neither half works without the other.
+            {copy.founder.p2}
           </p>
           <div className="reveal mt-10" style={d(260)}>
-            <p className="text-[0.95rem] font-semibold uppercase tracking-[0.08em]">Founding partners</p>
-            <p className="micro mt-2 text-muted-light">Iraq Talent, Baghdad</p>
+            <p className="text-[0.95rem] font-semibold uppercase tracking-[0.08em]">{copy.founder.signName}</p>
+            <p className="micro mt-2 text-muted-light">{copy.founder.signRole}</p>
           </div>
         </div>
       </div>
@@ -502,19 +513,19 @@ export function Founder() {
 
 /* -------------------------------------------------------------- evidence --- */
 
-export function Evidence() {
+export function Evidence({ copy }: { copy: Copy }) {
   return (
     <section className="bg-paper py-24 md:py-28">
       <div className="shell">
         <div className="grid gap-10 md:grid-cols-3 md:gap-12">
-          {facts.map((f, i) => (
-            <div key={f.v} className="reveal border-t border-line pt-6" style={d(i * 90)}>
-              <p className="tabular text-[clamp(2.3rem,3.8vw,3.2rem)] font-semibold leading-none text-navy">{f.v}</p>
-              <p className="body mt-4 max-w-[32ch] text-muted">{f.l}</p>
+          {copy.evidence.facts.map((fact, i) => (
+            <div key={fact.v} className="reveal border-t border-line-strong pt-6" style={d(i * 90)}>
+              <p className="tabular text-[clamp(2.3rem,3.8vw,3.2rem)] font-semibold leading-none text-ink">{fact.v}</p>
+              <p className="body mt-4 max-w-[32ch] text-muted">{fact.l}</p>
             </div>
           ))}
         </div>
-        <p className="micro mt-12 text-muted/70">Published industry research on training and retention</p>
+        <p className="micro mt-12 text-muted/70">{copy.evidence.note}</p>
       </div>
     </section>
   );
@@ -522,31 +533,29 @@ export function Evidence() {
 
 /* ----------------------------------------------------------------- close --- */
 
-export function Close({ eyebrow = "Ready when you are" }: { eyebrow?: string }) {
+export function Close({ copy, lang, eyebrow }: { copy: Copy; lang: Lang; eyebrow?: string }) {
   return (
     <section className="bg-paper pb-20">
       <div className="shell">
         <div className="close-plate reveal px-6 py-16 text-center md:px-16 md:py-24">
-          <p className="micro text-faint">{eyebrow}</p>
-          <h2 className="h2 mx-auto mt-6 max-w-[24ch] text-ink">Begin with a diagnosis, or begin with a course.</h2>
+          <p className="micro text-muted">{eyebrow ?? copy.close.eyebrow}</p>
+          <h2 className="h2 mx-auto mt-6 max-w-[24ch] text-ink">{copy.close.title}</h2>
           <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <Link
-              to="/contact"
+              to={pathIn(lang, "/contact")}
               className="group inline-flex items-center gap-3 rounded-full bg-navy px-7 py-4 text-white transition-transform duration-200 hover:-translate-y-0.5 hover:bg-deep"
             >
-              <span className="micro">Book a consultation</span>
-              <span className="text-sm transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-1">
-                ↗
-              </span>
+              <span className="micro">{copy.close.primary}</span>
+              <Arrow className="text-sm transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-1" />
             </Link>
             <Link
-              to="/academy"
-              className="group relative overflow-hidden rounded-full bg-orange px-7 py-4 text-[var(--c-on-orange)] transition-transform duration-200 hover:-translate-y-0.5"
+              to={pathIn(lang, "/academy")}
+              className="group relative overflow-hidden rounded-full bg-orange px-7 py-4 text-on-orange transition-transform duration-200 hover:-translate-y-0.5"
             >
-              <span className="micro relative z-10">Explore programs</span>
+              <span className="micro relative z-10">{copy.close.secondary}</span>
               <span className="absolute inset-0 translate-y-full bg-deep transition-transform duration-300 group-hover:translate-y-0" />
               <span className="micro absolute inset-0 z-20 flex items-center justify-center text-white opacity-0 transition-opacity duration-200 group-hover:opacity-100">
-                Explore programs
+                {copy.close.secondary}
               </span>
             </Link>
           </div>

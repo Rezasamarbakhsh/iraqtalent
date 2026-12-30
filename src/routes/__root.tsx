@@ -1,9 +1,10 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { Outlet, Link, createRootRouteWithContext, useRouter, HeadContent, Scripts } from "@tanstack/react-router";
+import { Outlet, Link, createRootRouteWithContext, useRouterState, useRouter, HeadContent, Scripts } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import appMetaJson from "../app-meta.json";
+import { isArabicPath } from "../content/site";
 
 const DEFAULT_TITLE = "Iraq Talent";
 const DEFAULT_DESCRIPTION = "Business consulting and talent development, Baghdad, Iraq.";
@@ -51,7 +52,7 @@ function buildHead(meta: AppMeta) {
       { rel: "preconnect", href: "https://fonts.gstatic.com" },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Outfit:wght@300;400;500;600;700&display=swap",
       },
     ],
   };
@@ -113,8 +114,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 const THEME_BOOT = `(function(){try{var k="iraq-talent-theme";var s=localStorage.getItem(k);var d=window.matchMedia("(prefers-color-scheme: dark)").matches;var t=(s==="light"||s==="dark")?s:(d?"dark":"light");document.documentElement.setAttribute("data-theme",t);}catch(e){document.documentElement.setAttribute("data-theme","light");}})();`;
 
 function RootShell({ children }: { children: ReactNode }) {
+  // The document language and direction follow the route, so Arabic pages are
+  // served as dir="rtl" from the first byte and there is no flip on hydration.
+  const pathname = useRouterState({ select: (state) => state.location.pathname ?? "/" });
+  const arabic = isArabicPath(pathname);
+
   return (
-    <html lang="en" data-theme="light" suppressHydrationWarning>
+    <html lang={arabic ? "ar" : "en"} dir={arabic ? "rtl" : "ltr"} data-theme="light" suppressHydrationWarning>
       <head>
         <HeadContent />
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOT }} />
