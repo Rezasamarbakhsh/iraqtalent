@@ -1,12 +1,21 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-const PAGES: Array<[string, string]> = [
+import { SERVICE_SLUGS } from "../content/stories";
+
+const BASE_PAGES: Array<[string, string]> = [
   ["/", "/ar"],
   ["/consulting", "/ar/consulting"],
   ["/academy", "/ar/academy"],
   ["/about", "/ar/about"],
   ["/contact", "/ar/contact"],
 ];
+
+const SERVICE_PAGES: Array<[string, string]> = SERVICE_SLUGS.map((slug) => [
+  `/consulting/${slug}`,
+  `/ar/consulting/${slug}`,
+]);
+
+const PAGES = [...BASE_PAGES, ...SERVICE_PAGES];
 
 export const Route = createFileRoute("/sitemap.xml")({
   server: {

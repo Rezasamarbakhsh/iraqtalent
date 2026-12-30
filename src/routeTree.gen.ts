@@ -17,10 +17,12 @@ import { Route as AcademyRouteImport } from './routes/academy'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ArIndexRouteImport } from './routes/ar.index'
+import { Route as ConsultingServiceRouteImport } from './routes/consulting.$service'
 import { Route as ArContactRouteImport } from './routes/ar.contact'
 import { Route as ArConsultingRouteImport } from './routes/ar.consulting'
 import { Route as ArAcademyRouteImport } from './routes/ar.academy'
 import { Route as ArAboutRouteImport } from './routes/ar.about'
+import { Route as ArConsultingServiceRouteImport } from './routes/ar.consulting.$service'
 
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
@@ -62,6 +64,11 @@ const ArIndexRoute = ArIndexRouteImport.update({
   path: '/ar/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ConsultingServiceRoute = ConsultingServiceRouteImport.update({
+  id: '/$service',
+  path: '/$service',
+  getParentRoute: () => ConsultingRoute,
+} as any)
 const ArContactRoute = ArContactRouteImport.update({
   id: '/ar/contact',
   path: '/ar/contact',
@@ -82,49 +89,60 @@ const ArAboutRoute = ArAboutRouteImport.update({
   path: '/ar/about',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ArConsultingServiceRoute = ArConsultingServiceRouteImport.update({
+  id: '/$service',
+  path: '/$service',
+  getParentRoute: () => ArConsultingRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/academy': typeof AcademyRoute
-  '/consulting': typeof ConsultingRoute
+  '/consulting': typeof ConsultingRouteWithChildren
   '/contact': typeof ContactRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/ar/about': typeof ArAboutRoute
   '/ar/academy': typeof ArAcademyRoute
-  '/ar/consulting': typeof ArConsultingRoute
+  '/ar/consulting': typeof ArConsultingRouteWithChildren
   '/ar/contact': typeof ArContactRoute
+  '/consulting/$service': typeof ConsultingServiceRoute
   '/ar/': typeof ArIndexRoute
+  '/ar/consulting/$service': typeof ArConsultingServiceRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/academy': typeof AcademyRoute
-  '/consulting': typeof ConsultingRoute
+  '/consulting': typeof ConsultingRouteWithChildren
   '/contact': typeof ContactRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/ar/about': typeof ArAboutRoute
   '/ar/academy': typeof ArAcademyRoute
-  '/ar/consulting': typeof ArConsultingRoute
+  '/ar/consulting': typeof ArConsultingRouteWithChildren
   '/ar/contact': typeof ArContactRoute
+  '/consulting/$service': typeof ConsultingServiceRoute
   '/ar': typeof ArIndexRoute
+  '/ar/consulting/$service': typeof ArConsultingServiceRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/academy': typeof AcademyRoute
-  '/consulting': typeof ConsultingRoute
+  '/consulting': typeof ConsultingRouteWithChildren
   '/contact': typeof ContactRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/ar/about': typeof ArAboutRoute
   '/ar/academy': typeof ArAcademyRoute
-  '/ar/consulting': typeof ArConsultingRoute
+  '/ar/consulting': typeof ArConsultingRouteWithChildren
   '/ar/contact': typeof ArContactRoute
+  '/consulting/$service': typeof ConsultingServiceRoute
   '/ar/': typeof ArIndexRoute
+  '/ar/consulting/$service': typeof ArConsultingServiceRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -140,7 +158,9 @@ export interface FileRouteTypes {
     | '/ar/academy'
     | '/ar/consulting'
     | '/ar/contact'
+    | '/consulting/$service'
     | '/ar/'
+    | '/ar/consulting/$service'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -154,7 +174,9 @@ export interface FileRouteTypes {
     | '/ar/academy'
     | '/ar/consulting'
     | '/ar/contact'
+    | '/consulting/$service'
     | '/ar'
+    | '/ar/consulting/$service'
   id:
     | '__root__'
     | '/'
@@ -168,20 +190,22 @@ export interface FileRouteTypes {
     | '/ar/academy'
     | '/ar/consulting'
     | '/ar/contact'
+    | '/consulting/$service'
     | '/ar/'
+    | '/ar/consulting/$service'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
   AcademyRoute: typeof AcademyRoute
-  ConsultingRoute: typeof ConsultingRoute
+  ConsultingRoute: typeof ConsultingRouteWithChildren
   ContactRoute: typeof ContactRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   ArAboutRoute: typeof ArAboutRoute
   ArAcademyRoute: typeof ArAcademyRoute
-  ArConsultingRoute: typeof ArConsultingRoute
+  ArConsultingRoute: typeof ArConsultingRouteWithChildren
   ArContactRoute: typeof ArContactRoute
   ArIndexRoute: typeof ArIndexRoute
 }
@@ -244,6 +268,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ArIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/consulting/$service': {
+      id: '/consulting/$service'
+      path: '/$service'
+      fullPath: '/consulting/$service'
+      preLoaderRoute: typeof ConsultingServiceRouteImport
+      parentRoute: typeof ConsultingRoute
+    }
     '/ar/contact': {
       id: '/ar/contact'
       path: '/ar/contact'
@@ -272,20 +303,51 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ArAboutRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/ar/consulting/$service': {
+      id: '/ar/consulting/$service'
+      path: '/$service'
+      fullPath: '/ar/consulting/$service'
+      preLoaderRoute: typeof ArConsultingServiceRouteImport
+      parentRoute: typeof ArConsultingRoute
+    }
   }
 }
+
+interface ConsultingRouteChildren {
+  ConsultingServiceRoute: typeof ConsultingServiceRoute
+}
+
+const ConsultingRouteChildren: ConsultingRouteChildren = {
+  ConsultingServiceRoute: ConsultingServiceRoute,
+}
+
+const ConsultingRouteWithChildren = ConsultingRoute._addFileChildren(
+  ConsultingRouteChildren,
+)
+
+interface ArConsultingRouteChildren {
+  ArConsultingServiceRoute: typeof ArConsultingServiceRoute
+}
+
+const ArConsultingRouteChildren: ArConsultingRouteChildren = {
+  ArConsultingServiceRoute: ArConsultingServiceRoute,
+}
+
+const ArConsultingRouteWithChildren = ArConsultingRoute._addFileChildren(
+  ArConsultingRouteChildren,
+)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
   AcademyRoute: AcademyRoute,
-  ConsultingRoute: ConsultingRoute,
+  ConsultingRoute: ConsultingRouteWithChildren,
   ContactRoute: ContactRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   ArAboutRoute: ArAboutRoute,
   ArAcademyRoute: ArAcademyRoute,
-  ArConsultingRoute: ArConsultingRoute,
+  ArConsultingRoute: ArConsultingRouteWithChildren,
   ArContactRoute: ArContactRoute,
   ArIndexRoute: ArIndexRoute,
 }

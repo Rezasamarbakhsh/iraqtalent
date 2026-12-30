@@ -16,11 +16,13 @@ import {
   Reach,
   Services,
 } from "./home-sections";
+import { ClientStories, ServiceStories, SuccessStories, TalentShowcase } from "./stories";
+import { SERVICE_SLUGS, type StoriesCopy } from "../../content/stories";
 import { sendEnquiry } from "../../lib/api/enquiry.functions";
 
 /* ------------------------------------------------------------------ home --- */
 
-export function HomePage({ copy, lang }: { copy: Copy; lang: Lang }) {
+export function HomePage({ copy, stories, lang }: { copy: Copy; stories: StoriesCopy; lang: Lang }) {
   return (
     <>
       <SiteHeader copy={copy} lang={lang} />
@@ -30,6 +32,7 @@ export function HomePage({ copy, lang }: { copy: Copy; lang: Lang }) {
         <Services copy={copy} lang={lang} />
         <Clinic copy={copy} lang={lang} />
         <Levels copy={copy} lang={lang} />
+        <SuccessStories copy={stories} lang={lang} />
         <Reach copy={copy} />
         <Founder copy={copy} />
         <Evidence copy={copy} />
@@ -42,7 +45,7 @@ export function HomePage({ copy, lang }: { copy: Copy; lang: Lang }) {
 
 /* ------------------------------------------------------------ consulting --- */
 
-export function ConsultingPage({ copy, lang }: { copy: Copy; lang: Lang }) {
+export function ConsultingPage({ copy, stories, lang }: { copy: Copy; stories: StoriesCopy; lang: Lang }) {
   const page = copy.pages.consulting;
   return (
     <>
@@ -115,10 +118,11 @@ export function ConsultingPage({ copy, lang }: { copy: Copy; lang: Lang }) {
             </div>
 
             <div className="mt-14 border-t border-line">
-              {copy.practices.map((practice) => (
-                <div
+              {copy.practices.map((practice, i) => (
+                <Link
                   key={practice.n}
-                  className="group grid gap-3 border-b border-line py-7 transition-colors duration-300 hover:bg-surface md:grid-cols-[auto_0.9fr_1.1fr] md:gap-10 md:py-8"
+                  to={pathIn(lang, `/consulting/${SERVICE_SLUGS[i]}`)}
+                  className="group grid gap-3 border-b border-line py-7 transition-colors duration-300 hover:bg-surface md:grid-cols-[auto_0.9fr_1.1fr_auto] md:gap-10 md:py-8"
                 >
                   <span className="tabular micro w-7 text-faint md:pt-2">{practice.n}</span>
                   <h3 className="text-[clamp(1.25rem,1.9vw,1.6rem)] font-semibold leading-tight tracking-[-0.02em] text-ink">
@@ -128,11 +132,18 @@ export function ConsultingPage({ copy, lang }: { copy: Copy; lang: Lang }) {
                     <p className="body text-muted">{practice.detail}</p>
                     <p className="mt-2 text-[0.78rem] text-faint">{practice.line}</p>
                   </div>
-                </div>
+                  <span className="hidden place-items-center md:grid">
+                    <span className="grid h-9 w-9 place-items-center rounded-full border border-line-strong text-ink transition-colors duration-300 group-hover:border-orange group-hover:bg-orange group-hover:text-on-orange">
+                      <Arrow />
+                    </span>
+                  </span>
+                </Link>
               ))}
             </div>
           </div>
         </section>
+
+        <ClientStories copy={stories} lang={lang} />
 
         <Close copy={copy} lang={lang} eyebrow={page.closeEyebrow} />
       </main>
@@ -143,7 +154,7 @@ export function ConsultingPage({ copy, lang }: { copy: Copy; lang: Lang }) {
 
 /* --------------------------------------------------------------- academy --- */
 
-export function AcademyPage({ copy, lang }: { copy: Copy; lang: Lang }) {
+export function AcademyPage({ copy, stories, lang }: { copy: Copy; stories: StoriesCopy; lang: Lang }) {
   const page = copy.pages.academy;
   return (
     <>
@@ -247,6 +258,8 @@ export function AcademyPage({ copy, lang }: { copy: Copy; lang: Lang }) {
             </div>
           </div>
         </section>
+
+        <TalentShowcase copy={stories} lang={lang} />
 
         <Close copy={copy} lang={lang} eyebrow={page.closeEyebrow} />
       </main>
@@ -503,6 +516,121 @@ export function ContactPage({ copy, lang }: { copy: Copy; lang: Lang }) {
             </aside>
           </div>
         </section>
+      </main>
+      <SiteFooter copy={copy} lang={lang} />
+    </>
+  );
+}
+
+/* --------------------------------------------------------- service page --- */
+
+export function ServicePage({
+  copy,
+  stories,
+  lang,
+  slug,
+}: {
+  copy: Copy;
+  stories: StoriesCopy;
+  lang: Lang;
+  slug: string;
+}) {
+  const index = (SERVICE_SLUGS as readonly string[]).indexOf(slug);
+  const practice = index >= 0 ? copy.practices[index] : undefined;
+  const detail = stories.service[slug];
+
+  if (!practice || !detail) {
+    return (
+      <>
+        <SiteHeader copy={copy} lang={lang} />
+        <main className="min-h-[70vh] bg-paper">
+          <div className="shell flex min-h-[60vh] flex-col items-start justify-center gap-6 py-32">
+            <p className="micro text-muted">404</p>
+            <h1 className="h2 max-w-[20ch] text-ink">{copy.services.cardTitle}</h1>
+            <Link
+              to={pathIn(lang, "/consulting")}
+              className="inline-flex items-center gap-3 rounded-full bg-navy px-6 py-3 text-white"
+            >
+              <span className="micro">{stories.servicePage.back}</span>
+              <Arrow />
+            </Link>
+          </div>
+        </main>
+        <SiteFooter copy={copy} lang={lang} />
+      </>
+    );
+  }
+
+  return (
+    <>
+      <SiteHeader copy={copy} lang={lang} />
+      <main>
+        <PageHead eyebrow={stories.servicePage.kicker} title={practice.name} intro={detail.intro}>
+          <div className="mt-10 flex flex-wrap items-center gap-8">
+            <Link
+              to={pathIn(lang, "/contact")}
+              className="group inline-flex items-center gap-3 rounded-full bg-orange px-6 py-3 text-on-orange"
+            >
+              <span className="micro">{stories.servicePage.cta}</span>
+              <Arrow className="transition-transform duration-300 group-hover:translate-x-1" />
+            </Link>
+            <Link
+              to={pathIn(lang, "/consulting")}
+              className="group inline-flex items-center gap-2 text-[0.9rem] font-medium text-white/60 hover:text-white"
+            >
+              <Arrow className="rotate-180" />
+              {stories.servicePage.back}
+            </Link>
+          </div>
+        </PageHead>
+
+        <section className="bg-white py-20 md:py-28">
+          <div className="shell grid gap-14 md:grid-cols-2 md:gap-20">
+            <div>
+              <p className="micro text-muted">{stories.servicePage.covers}</p>
+              <h2 className="h2 mt-5 max-w-[16ch] text-ink">{practice.name}</h2>
+              <p className="body mt-5 max-w-[46ch] text-muted">{practice.detail}</p>
+              <ul className="mt-8 space-y-3">
+                {detail.bullets.map((bullet) => (
+                  <li key={bullet} className="flex items-start gap-3 text-[0.95rem] text-ink/85">
+                    <span aria-hidden className="mt-[0.55rem] h-1.5 w-1.5 shrink-0 rounded-full bg-orange" />
+                    {bullet}
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="rounded-[28px] border border-line bg-surface-2 p-7 md:p-10">
+              <p className="micro text-muted">{copy.clinic.title}</p>
+              <div className="mt-7 space-y-7">
+                {copy.clinic.stages.map((stage) => (
+                  <div key={stage.n} className="border-t border-line pt-5 first:border-0 first:pt-0">
+                    <div className="flex items-baseline justify-between gap-4">
+                      <span className="tabular text-[1.05rem] font-semibold text-faint">{stage.n}</span>
+                      <span className="micro text-muted">{stage.weeks}</span>
+                    </div>
+                    <h3 className="mt-2 text-[1.05rem] font-semibold leading-snug text-ink">{stage.name}</h3>
+                    <p className="body mt-1.5 text-muted">{stage.short}</p>
+                  </div>
+                ))}
+              </div>
+              <Link
+                to={pathIn(lang, "/consulting")}
+                hash="clinic"
+                className="group mt-8 inline-flex items-center gap-2 text-[0.9rem] font-medium text-ink"
+              >
+                <span className="border-b border-line-strong pb-0.5 transition-colors group-hover:border-orange">
+                  {copy.clinic.cta}
+                </span>
+                <Arrow className="transition-transform duration-300 group-hover:translate-x-1" />
+              </Link>
+            </div>
+          </div>
+        </section>
+
+        <ServiceStories copy={stories} lang={lang} slug={slug} />
+
+        <Close copy={copy} lang={lang} eyebrow={copy.pages.consulting.closeEyebrow} />
       </main>
       <SiteFooter copy={copy} lang={lang} />
     </>

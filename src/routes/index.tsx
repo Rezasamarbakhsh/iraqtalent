@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 
 import { HomePage } from "../components/site/pages";
 import { copy } from "../content/site";
+import { storiesCopy } from "../content/stories";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -18,5 +19,5 @@ export const Route = createFileRoute("/")({
       { rel: "alternate", hrefLang: "x-default", href: "/" },
     ],
   }),
-  component: () => <HomePage copy={copy.en} lang="en" />,
+  component: () => <HomePage copy={copy.en} stories={storiesCopy.en} lang="en" />,
 });
