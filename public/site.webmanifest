@@ -1,0 +1,14 @@
+{
+  "name": "Iraq Talent",
+  "short_name": "Iraq Talent",
+  "description": "Business consulting and talent development, Baghdad, Iraq.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#131f38",
+  "theme_color": "#1e3057",
+  "icons": [
+    { "src": "/assets/icon-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "/assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

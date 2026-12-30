@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Iraq Talent cover source</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        background: #0e1729;
+      }
+      .card {
+        position: relative;
+        width: 1200px;
+        height: 630px;
+        overflow: hidden;
+        background:
+          radial-gradient(80% 120% at 10% 0%, #26395f 0%, transparent 55%),
+          radial-gradient(70% 100% at 95% 10%, rgba(239, 129, 33, 0.28) 0%, transparent 60%),
+          linear-gradient(180deg, #1a2a48 0%, #101a2e 100%);
+        font-family: "Outfit", system-ui, sans-serif;
+        color: #fff;
+      }
+      .grid {
+        position: absolute;
+        inset: 0;
+        opacity: 0.28;
+        background-image: repeating-linear-gradient(
+            90deg,
+            rgba(159, 176, 207, 0.22) 0 1px,
+            transparent 1px 40px
+          ),
+          repeating-linear-gradient(0deg, rgba(159, 176, 207, 0.22) 0 1px, transparent 1px 40px);
+        mask-image: radial-gradient(70% 90% at 82% 22%, #000 0%, transparent 78%);
+      }
+      .inner {
+        position: relative;
+        height: 100%;
+        box-sizing: border-box;
+        padding: 60px 68px 56px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+      .logo {
+        height: 34px;
+        width: auto;
+      }
+      h1 {
+        margin: 0;
+        font-size: 56px;
+        line-height: 0.96;
+        letter-spacing: -0.038em;
+        font-weight: 600;
+        max-width: 22ch;
+      }
+      h1 span {
+        color: #ef8121;
+      }
+      p {
+        margin: 0;
+        font-size: 19px;
+        line-height: 1.5;
+        color: rgba(255, 255, 255, 0.62);
+        max-width: 46ch;
+      }
+      .foot {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 24px;
+      }
+      .micro {
+        font-size: 11px;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        font-weight: 600;
+        line-height: 1.8;
+        color: rgba(255, 255, 255, 0.5);
+      }
+      .bar {
+        height: 6px;
+        width: 120px;
+        background: #ef8121;
+        border-radius: 999px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <div class="grid"></div>
+      <div class="inner">
+        <img class="logo" src="/assets/logo-light.svg" alt="Iraq Talent" />
+        <div>
+          <h1>Building <span>better</span> businesses.<br />Developing <span>better</span> leaders.</h1>
+          <p style="margin-top: 26px">
+            Business consulting and talent development for companies and people across Iraq.
+          </p>
+        </div>
+        <div class="foot">
+          <div class="micro">Baghdad based<br />Iraq wide</div>
+          <div class="bar"></div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
