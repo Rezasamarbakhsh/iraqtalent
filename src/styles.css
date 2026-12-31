@@ -439,6 +439,69 @@ html.theme-switching *::after {
     box-shadow 300ms ease !important;
 }
 
+/* ---------------------------- level chip ---------------------------------- */
+/* The level marker on each academy card. A solid plate rather than a translucent
+   pill: it has to stay the first thing you read on a photograph. */
+.level-chip {
+  position: absolute;
+  inset-block-start: 1.15rem;
+  inset-inline-start: 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.55rem 0.95rem 0.6rem;
+  border-radius: 16px;
+  background: #ffffff;
+  color: #0f1a2f;
+  box-shadow: 0 16px 36px -18px rgba(9, 15, 28, 0.75);
+}
+
+.level-chip__label {
+  font-size: 0.56rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(15, 26, 47, 0.48);
+}
+
+.level-chip__num {
+  font-size: 1.7rem;
+  font-weight: 700;
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 768px) {
+  .level-chip {
+    inset-block-start: 1.4rem;
+    inset-inline-start: 1.4rem;
+    padding: 0.65rem 1.1rem 0.7rem;
+  }
+  .level-chip__num {
+    font-size: 2.05rem;
+  }
+}
+
+/* Arabic has no case and no letter spacing; the label carries the size instead */
+[lang="ar"] .level-chip__label {
+  letter-spacing: 0;
+  text-transform: none;
+  font-size: 0.7rem;
+  color: rgba(15, 26, 47, 0.55);
+}
+
+[lang="ar"] .level-chip__num {
+  font-size: 1.6rem;
+}
+
+@media (min-width: 768px) {
+  [lang="ar"] .level-chip__num {
+    font-size: 1.9rem;
+  }
+}
+
 /* the sticky page header turns opaque once you leave the hero */
 .site-head--floating .head-shell {
   background: transparent;

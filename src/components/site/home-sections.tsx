@@ -474,8 +474,9 @@ export function Levels({ copy, lang }: { copy: Copy; lang: Lang }) {
             >
               <div className={`relative min-h-[240px] bg-navy md:min-h-[420px] ${i % 2 === 1 ? "md:order-2" : ""}`}>
                 <img src={level.img} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
-                <span className="absolute start-5 top-5 rounded-full bg-deep/70 px-3 py-1.5 text-[0.62rem] font-semibold uppercase tracking-[0.14em] text-white backdrop-blur">
-                  {copy.levels.levelLabel} {level.n}
+                <span className="level-chip">
+                  <span className="level-chip__label">{copy.levels.levelLabel}</span>
+                  <span className="level-chip__num">{level.n}</span>
                 </span>
               </div>
 
