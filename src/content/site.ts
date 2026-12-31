@@ -16,16 +16,18 @@ export function isArabicPath(path: string): boolean {
   return path === "/ar" || path.startsWith("/ar/");
 }
 
-export const heroImages = [
-  "/assets/hero-1.jpg",
-  "/assets/hero-3.jpg",
-  "/assets/hero-2.jpg",
-  "/assets/hero-5.jpg",
-  "/assets/hero-4.jpg",
-  "/assets/hero-6.jpg",
-  "/assets/hero-7.jpg",
-  "/assets/hero-8.jpg",
-] as const;
+export type HeroSlide = { src: string; /** portrait focal point, x only */ x: number };
+
+/** Six frames, in order. `x` is the object-position used on narrow portrait
+ *  screens; physically the same in RTL. */
+export const heroImages: HeroSlide[] = [
+  { src: "/assets/hero-1.jpg", x: 50 },
+  { src: "/assets/hero-2.jpg", x: 74 },
+  { src: "/assets/hero-3.jpg", x: 76 },
+  { src: "/assets/hero-4.jpg", x: 34 },
+  { src: "/assets/hero-5.jpg", x: 50 },
+  { src: "/assets/hero-6.jpg", x: 45 },
+];
 
 const en = {
   brand: {

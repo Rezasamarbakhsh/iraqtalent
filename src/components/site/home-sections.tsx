@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 
 import { heroImages, pathIn, type Copy, type Lang } from "../../content/site";
 
@@ -18,21 +18,53 @@ export function Arrow({ className = "" }: { className?: string }) {
 // Drop a real Iraq Talent hero film in here and the reel steps aside.
 const HERO_VIDEO: string | null = null;
 
+const SLIDE_MS = 5000;
+const FADE_MS = 1800;
+
 function HeroReel() {
-  const [index, setIndex] = useState(0);
+  const [active, setActive] = useState(0);
+  /** the frame that is still fully opaque underneath while the next fades in */
+  const [under, setUnder] = useState<number | null>(null);
   const [still, setStill] = useState(false);
+  const indexRef = useRef(0);
 
   useEffect(() => {
+    if (HERO_VIDEO) return;
     const query = window.matchMedia("(prefers-reduced-motion: reduce)");
     if (query.matches) {
       setStill(true);
       return;
     }
-    const id = window.setInterval(() => {
-      setIndex((i) => (i + 1) % heroImages.length);
-    }, 5200);
-    return () => window.clearInterval(id);
+
+    // warm the remaining frames so a transition never waits on the network
+    const warm = window.setTimeout(() => {
+      for (const slide of heroImages.slice(1)) {
+        const image = new window.Image();
+        image.src = slide.src;
+      }
+    }, 600);
+
+    const advance = () => {
+      const from = indexRef.current;
+      const next = (from + 1) % heroImages.length;
+      indexRef.current = next;
+      setUnder(from);
+      setActive(next);
+    };
+
+    const timer = window.setInterval(advance, SLIDE_MS);
+    return () => {
+      window.clearTimeout(warm);
+      window.clearInterval(timer);
+    };
   }, []);
+
+  // release the frame underneath once the crossfade has finished
+  useEffect(() => {
+    if (under === null) return;
+    const timer = window.setTimeout(() => setUnder(null), FADE_MS);
+    return () => window.clearTimeout(timer);
+  }, [under]);
 
   if (HERO_VIDEO) {
     return (
@@ -48,19 +80,39 @@ function HeroReel() {
     );
   }
 
+  if (still) {
+    return (
+      <div className="absolute inset-0" aria-hidden>
+        <img
+          src={heroImages[0].src}
+          alt=""
+          className="hero-reel hero-reel--still absolute inset-0 h-full w-full object-cover"
+          style={{ "--x": `${heroImages[0].x}%` } as CSSProperties}
+        />
+      </div>
+    );
+  }
+
   return (
     <div className="absolute inset-0" aria-hidden>
-      {heroImages.map((src, i) => (
-        <img
-          key={src}
-          src={src}
-          alt=""
-          loading={i === 0 ? "eager" : "lazy"}
-          className={`hero-reel absolute inset-0 h-full w-full object-cover ${i === index ? "hero-reel--on" : ""} ${
-            still ? "hero-reel--still" : ""
-          }`}
-        />
-      ))}
+      {heroImages.map((slide, i) => {
+        const isActive = i === active;
+        const isUnder = i === under;
+        return (
+          <img
+            key={slide.src}
+            src={slide.src}
+            alt=""
+            decoding="async"
+            loading={i < 2 ? "eager" : "lazy"}
+            fetchPriority={i === 0 ? "high" : "auto"}
+            className={`hero-reel absolute inset-0 h-full w-full object-cover ${
+              isActive ? "hero-reel--active" : isUnder ? "hero-reel--under" : ""
+            }`}
+            style={{ "--x": `${slide.x}%`, zIndex: isActive ? 3 : isUnder ? 2 : 1 } as CSSProperties}
+          />
+        );
+      })}
     </div>
   );
 }
