@@ -18,10 +18,9 @@ export function isArabicPath(path: string): boolean {
 
 export type HeroSlide = { src: string; /** portrait focal point, x only */ x: number };
 
-/** Six frames, in order. `x` is the object-position used on narrow portrait
+/** Five frames, in order. `x` is the object-position used on narrow portrait
  *  screens; physically the same in RTL. */
 export const heroImages: HeroSlide[] = [
-  { src: "/assets/hero-1.jpg", x: 50 },
   { src: "/assets/hero-2.jpg", x: 74 },
   { src: "/assets/hero-3.jpg", x: 76 },
   { src: "/assets/hero-4.jpg", x: 34 },

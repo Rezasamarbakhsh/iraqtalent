@@ -242,7 +242,7 @@ export function Paths({ copy, lang }: { copy: Copy; lang: Lang }) {
             <Link
               key={path.title}
               to={pathIn(lang, path.to)}
-              className="group reveal relative flex min-h-[320px] flex-col justify-between overflow-hidden rounded-[28px] border border-line bg-surface p-7 shadow-[0_24px_60px_-46px_rgba(15,26,47,0.6)] transition-all duration-300 hover:-translate-y-1 hover:border-line-strong md:min-h-[360px] md:p-10"
+              className="group reveal relative flex min-h-[320px] flex-col overflow-hidden rounded-[28px] border border-line bg-surface p-7 shadow-[0_24px_60px_-46px_rgba(15,26,47,0.6)] transition-all duration-300 hover:-translate-y-1 hover:border-line-strong md:min-h-[360px] md:p-10"
               style={d(i * 110)}
             >
               <div className="flex items-start justify-between gap-6">
@@ -250,24 +250,26 @@ export function Paths({ copy, lang }: { copy: Copy; lang: Lang }) {
                 <span className="tabular micro text-faint">{path.n}</span>
               </div>
 
-              <div>
+              {/* fixed three line slot so the tags and the action line up across both cards */}
+              <div className="mt-8 flex-1">
                 <h3 className="text-[clamp(1.6rem,2.6vw,2.15rem)] font-semibold leading-none tracking-[-0.03em] text-ink">
                   {path.title}
                 </h3>
-                <p className="body mt-4 max-w-[36ch] font-medium text-ink/80">{path.line}</p>
-                <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2">
+                <p className="body mt-4 min-h-[4.86em] max-w-[36ch] font-medium text-ink/80">{path.line}</p>
+                <ul className="mt-5 flex flex-wrap gap-x-6 gap-y-2">
                   {path.points.map((point) => (
                     <li key={point} className="text-[0.8rem] font-medium text-muted">
                       {point}
                     </li>
                   ))}
                 </ul>
-                <div className="mt-8 flex items-center gap-3">
-                  <span className="text-[0.95rem] font-medium text-ink">{path.cta}</span>
-                  <span className="grid h-9 w-9 place-items-center rounded-full border border-line-strong text-ink transition-all duration-300 group-hover:border-orange group-hover:bg-orange group-hover:text-on-orange">
-                    <Arrow />
-                  </span>
-                </div>
+              </div>
+
+              <div className="mt-8 flex items-center gap-3">
+                <span className="text-[0.95rem] font-medium text-ink">{path.cta}</span>
+                <span className="grid h-9 w-9 place-items-center rounded-full border border-line-strong text-ink transition-all duration-300 group-hover:border-orange group-hover:bg-orange group-hover:text-on-orange">
+                  <Arrow />
+                </span>
               </div>
             </Link>
           ))}
