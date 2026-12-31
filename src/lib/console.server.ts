@@ -168,3 +168,27 @@ export async function checkCaptcha(token: string, answer: string): Promise<boole
 
   return safeEqual(answer.trim(), expected);
 }
+
+/* ------------------------------------------------------------ sanitising --- */
+
+/**
+ * Contact input is never trusted. This strips control characters, bidi
+ * overrides (which can visually reorder text in the console), angle brackets,
+ * collapses runs of whitespace and enforces a hard length cap. React escapes
+ * output, so the goal here is clean data and no log or UI tricks, not escaping.
+ */
+export function cleanText(value: string, max = 4000): string {
+  return value
+    .normalize("NFC")
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "")
+    .replace(/[\u202A-\u202E\u2066-\u2069\u200E\u200F]/g, "")
+    .replace(/[<>]/g, "")
+    .replace(/[ \t]{2,}/g, " ")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim()
+    .slice(0, max);
+}
+
+export function cleanEmail(value: string): string {
+  return cleanText(value, 200).toLowerCase().replace(/\s+/g, "");
+}

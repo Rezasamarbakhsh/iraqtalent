@@ -2,7 +2,7 @@ import { appendFile, mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
 import { copy } from "../content/site";
-import type { Enquiry, SiteSettings, StoredEnquiry } from "./store-types";
+import type { Enquiry, SiteSettings, SiteSettingsPatch, StoredEnquiry } from "./store-types";
 
 /**
  * Node storage: enquiries append to a JSON Lines file, settings live in a small
@@ -17,6 +17,8 @@ const settingsFile = () => join(dir(), "settings.json");
 const defaultSettings = (): SiteSettings => ({
   phone: copy.en.brand.phone,
   email: copy.en.brand.email,
+  address: copy.en.brand.city,
+  addressAr: copy.ar.brand.city,
   updatedAt: null,
 });
 
@@ -66,13 +68,13 @@ export async function getSettings(): Promise<SiteSettings> {
   }
 }
 
-export async function updateSettings(
-  patch: Partial<Pick<SiteSettings, "phone" | "email">>,
-): Promise<SiteSettings> {
+export async function updateSettings(patch: SiteSettingsPatch): Promise<SiteSettings> {
   const current = await getSettings();
   const next: SiteSettings = {
     phone: patch.phone?.trim() || current.phone,
     email: patch.email?.trim() || current.email,
+    address: patch.address?.trim() || current.address,
+    addressAr: patch.addressAr?.trim() || current.addressAr,
     updatedAt: new Date().toISOString(),
   };
   await ensureDir();

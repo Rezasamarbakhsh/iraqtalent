@@ -59,6 +59,7 @@ export function SiteHeader({ copy, lang }: { copy: Copy; lang: Lang }) {
   const [lifted, setLifted] = useState(false);
   const { theme } = useTheme();
   const contact = useContactInfo();
+  const place = lang === "ar" ? contact.addressAr : contact.address;
 
   useEffect(() => {
     const onScroll = () => setLifted(window.scrollY > 24);
@@ -179,7 +180,7 @@ export function SiteHeader({ copy, lang }: { copy: Copy; lang: Lang }) {
               <div>
                 <p className="micro text-muted-light">{copy.menu.studio}</p>
                 <p className="body mt-3 text-white/80">
-                  {copy.brand.city}
+                  {place}
                   <br />
                   {copy.brand.hours}
                 </p>
@@ -195,6 +196,7 @@ export function SiteHeader({ copy, lang }: { copy: Copy; lang: Lang }) {
 
 export function SiteFooter({ copy, lang }: { copy: Copy; lang: Lang }) {
   const contact = useContactInfo();
+  const place = lang === "ar" ? contact.addressAr : contact.address;
   return (
     <footer className="bg-deep pb-10 pt-20 text-white">
       <div className="shell">
@@ -252,7 +254,7 @@ export function SiteFooter({ copy, lang }: { copy: Copy; lang: Lang }) {
               {contact.phone}
             </a>
             <p className="body mt-4 text-white/60">
-              {copy.brand.city}
+              {place}
               <br />
               {copy.brand.hours}
             </p>

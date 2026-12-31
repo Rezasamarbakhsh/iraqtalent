@@ -1,7 +1,14 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 
-import { consoleInbox, consoleLogin, consoleLogout, consoleSaveSettings, consoleSession } from "../lib/api/console.functions";
+import {
+  consoleCaptcha,
+  consoleInbox,
+  consoleLogin,
+  consoleLogout,
+  consoleSaveSettings,
+  consoleSession,
+} from "../lib/api/console.functions";
 import type { SiteSettings, StoredEnquiry } from "../lib/store-types";
 
 export const Route = createFileRoute("/console")({
@@ -26,14 +33,31 @@ function Console() {
   const [loginUser, setLoginUser] = useState("");
   const [password, setPassword] = useState("");
   const [loginError, setLoginError] = useState("");
+  const [loginCaptcha, setLoginCaptcha] = useState<{ a: number; b: number; token: string } | null>(null);
+  const [loginAnswer, setLoginAnswer] = useState("");
   const [busy, setBusy] = useState(false);
 
   const [items, setItems] = useState<StoredEnquiry[]>([]);
   const [settings, setSettings] = useState<SiteSettings | null>(null);
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
+  const [address, setAddress] = useState("");
+  const [addressAr, setAddressAr] = useState("");
   const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const [loading, setLoading] = useState(false);
+
+  const refreshLoginCaptcha = useCallback(async () => {
+    try {
+      setLoginCaptcha(await consoleCaptcha());
+    } catch {
+      setLoginCaptcha(null);
+    }
+    setLoginAnswer("");
+  }, []);
+
+  useEffect(() => {
+    if (!authed) void refreshLoginCaptcha();
+  }, [authed, refreshLoginCaptcha]);
 
   const loadInbox = useCallback(async () => {
     setLoading(true);
@@ -44,6 +68,8 @@ function Console() {
         setSettings(result.settings);
         setPhone(result.settings.phone);
         setEmail(result.settings.email);
+        setAddress(result.settings.address);
+        setAddressAr(result.settings.addressAr);
       } else {
         setAuthed(false);
       }
@@ -67,7 +93,9 @@ function Console() {
     setBusy(true);
     setLoginError("");
     try {
-      const result = await consoleLogin({ data: { user: loginUser, password } });
+      const result = await consoleLogin({
+        data: { user: loginUser, password, answer: loginAnswer, token: loginCaptcha?.token ?? "" },
+      });
       if (result.ok) {
         setAuthed(true);
         setUser(loginUser.trim());
@@ -77,8 +105,11 @@ function Console() {
         setLoginError(
           result.code === "rate"
             ? "Too many attempts. Wait 15 minutes."
-            : "Wrong username or password.",
+            : result.code === "captcha"
+              ? "The security answer did not match. Try the new question."
+              : "Wrong username or password.",
         );
+        void refreshLoginCaptcha();
       }
     } catch {
       setLoginError("Login failed. Try again.");
@@ -91,7 +122,7 @@ function Console() {
     event.preventDefault();
     setSaveState("saving");
     try {
-      const result = await consoleSaveSettings({ data: { phone, email } });
+      const result = await consoleSaveSettings({ data: { phone, email, address, addressAr } });
       if (result.ok) {
         setSettings(result.settings);
         setSaveState("saved");
@@ -149,6 +180,34 @@ function Console() {
               required
             />
           </label>
+
+          <div className="mt-4">
+            <span className="micro text-muted">Security check</span>
+            <div className="mt-2 flex items-center gap-3">
+              <span
+                dir="ltr"
+                className="tabular select-none rounded-[12px] border border-line bg-surface-2 px-4 py-2.5 text-[0.9rem] font-semibold text-ink"
+              >
+                {loginCaptcha ? `${loginCaptcha.a} + ${loginCaptcha.b} =` : "0 + 0 ="}
+              </span>
+              <input
+                value={loginAnswer}
+                onChange={(e) => setLoginAnswer(e.target.value)}
+                inputMode="numeric"
+                autoComplete="off"
+                required
+                aria-label="Security check answer"
+                className="w-20 rounded-[12px] border border-line bg-surface px-3 py-2.5 text-center text-[0.9rem] text-ink outline-none focus:border-orange"
+              />
+              <button
+                type="button"
+                onClick={() => void refreshLoginCaptcha()}
+                className="rounded-full border border-line-strong px-3 py-2.5 text-ink"
+              >
+                <span className="micro">New</span>
+              </button>
+            </div>
+          </div>
 
           {loginError ? (
             <p role="alert" className="mt-4 rounded-[10px] bg-[#fdecec] px-3 py-2 text-[0.82rem] text-[#8a1c1c]">
@@ -214,6 +273,28 @@ function Console() {
                 onChange={(e) => setEmail(e.target.value)}
                 className={input}
                 dir="ltr"
+                required
+              />
+            </label>
+
+            <label className="mt-4 block">
+              <span className="micro text-muted">Address (English)</span>
+              <input
+                value={address}
+                onChange={(e) => setAddress(e.target.value)}
+                className={input}
+                dir="ltr"
+                required
+              />
+            </label>
+
+            <label className="mt-4 block">
+              <span className="micro text-muted">Address (Arabic)</span>
+              <input
+                value={addressAr}
+                onChange={(e) => setAddressAr(e.target.value)}
+                className={input}
+                dir="rtl"
                 required
               />
             </label>

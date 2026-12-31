@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
-import { checkCaptcha, clientKey, issueCaptcha, sameOrigin, tooManyAttempts } from "../console.server";
+import { checkCaptcha, cleanEmail, cleanText, clientKey, issueCaptcha, sameOrigin, tooManyAttempts } from "../console.server";
 import { saveEnquiry } from "../store.server";
 
 const schema = z.object({
@@ -35,12 +35,21 @@ export const sendEnquiry = createServerFn({ method: "POST" })
         return { ok: false as const, code: "captcha" as const };
       }
 
+      // nothing reaches storage as typed: control and bidi characters are
+      // stripped, angle brackets removed, whitespace collapsed, length capped
+      const name = cleanText(data.name, 120);
+      const message = cleanText(data.message, 4000);
+      const email = cleanEmail(data.email);
+      if (name.length < 2 || message.length < 10 || !email.includes("@")) {
+        return { ok: false as const, code: "rejected" as const };
+      }
+
       await saveEnquiry({
-        name: data.name,
-        company: data.company ?? "",
-        email: data.email,
-        interest: data.interest,
-        message: data.message,
+        name,
+        company: cleanText(data.company ?? "", 160),
+        email,
+        interest: cleanText(data.interest, 80),
+        message,
       });
 
       return { ok: true as const };

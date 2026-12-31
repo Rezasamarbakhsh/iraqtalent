@@ -274,6 +274,7 @@ export function AcademyPage({ copy, stories, lang }: { copy: Copy; stories: Stor
 export function AboutPage({ copy, lang }: { copy: Copy; lang: Lang }) {
   const page = copy.pages.about;
   const contact = useContactInfo();
+  const place = lang === "ar" ? contact.addressAr : contact.address;
   return (
     <>
       <SiteHeader copy={copy} lang={lang} />
@@ -343,7 +344,7 @@ export function AboutPage({ copy, lang }: { copy: Copy; lang: Lang }) {
               </a>
             </div>
             <p className="body text-muted">
-              {copy.brand.city}
+              {place}
               <br />
               {copy.brand.hours}
             </p>
@@ -375,6 +376,7 @@ const inputClass =
 export function ContactPage({ copy, lang }: { copy: Copy; lang: Lang }) {
   const page = copy.pages.contact;
   const contact = useContactInfo();
+  const place = lang === "ar" ? contact.addressAr : contact.address;
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [error, setError] = useState("");
   const [captcha, setCaptcha] = useState<{ a: number; b: number; token: string } | null>(null);
@@ -571,7 +573,7 @@ export function ContactPage({ copy, lang }: { copy: Copy; lang: Lang }) {
               <div className="mt-10 h-px w-full bg-line" />
               <div className="mt-8">
                 <p className="micro text-muted">{page.studio}</p>
-                <p className="body mt-3 text-ink">{copy.brand.city}</p>
+                <p className="body mt-3 text-ink">{place}</p>
                 <p className="body mt-1 text-muted">{copy.brand.hours}</p>
               </div>
 
