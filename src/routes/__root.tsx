@@ -5,6 +5,8 @@ import type { ReactNode } from "react";
 import appCss from "../styles.css?url";
 import appMetaJson from "../app-meta.json";
 import { isArabicPath } from "../content/site";
+import { getPublicContact } from "../lib/api/console.functions";
+import { ContactProvider } from "../components/site/contact-context";
 
 const DEFAULT_TITLE = "Iraq Talent";
 const DEFAULT_DESCRIPTION = "Business consulting and talent development, Baghdad, Iraq.";
@@ -105,6 +107,8 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => buildHead(appMeta),
+  // Contact details are editable in /console, so they are read per request.
+  loader: async () => ({ contact: await getPublicContact() }),
   shellComponent: RootShell,
   component: RootComponent,
   notFoundComponent: NotFoundComponent,
@@ -135,10 +139,13 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const { contact } = Route.useLoaderData();
 
   return (
     <QueryClientProvider client={queryClient}>
-      <Outlet />
+      <ContactProvider value={contact}>
+        <Outlet />
+      </ContactProvider>
     </QueryClientProvider>
   );
 }

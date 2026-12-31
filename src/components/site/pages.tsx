@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Link } from "@tanstack/react-router";
 
 import { pathIn, type Copy, type Lang } from "../../content/site";
@@ -18,7 +18,8 @@ import {
 } from "./home-sections";
 import { ClientStories, ServiceStories, SuccessStories, TalentShowcase } from "./stories";
 import { SERVICE_SLUGS, type StoriesCopy } from "../../content/stories";
-import { sendEnquiry } from "../../lib/api/enquiry.functions";
+import { getEnquiryCaptcha, sendEnquiry } from "../../lib/api/enquiry.functions";
+import { useContactInfo } from "./contact-context";
 
 /* ------------------------------------------------------------------ home --- */
 
@@ -272,6 +273,7 @@ export function AcademyPage({ copy, stories, lang }: { copy: Copy; stories: Stor
 
 export function AboutPage({ copy, lang }: { copy: Copy; lang: Lang }) {
   const page = copy.pages.about;
+  const contact = useContactInfo();
   return (
     <>
       <SiteHeader copy={copy} lang={lang} />
@@ -334,10 +336,10 @@ export function AboutPage({ copy, lang }: { copy: Copy; lang: Lang }) {
             <div>
               <p className="micro text-muted">{page.direct}</p>
               <a
-                href={`mailto:${copy.brand.email}`}
+                href={`mailto:${contact.email}`}
                 className="mt-3 block text-[clamp(1.4rem,2.4vw,2rem)] font-semibold tracking-[-0.02em] text-ink hover:text-orange"
               >
-                {copy.brand.email}
+                {contact.email}
               </a>
             </div>
             <p className="body text-muted">
@@ -372,8 +374,22 @@ const inputClass =
 
 export function ContactPage({ copy, lang }: { copy: Copy; lang: Lang }) {
   const page = copy.pages.contact;
+  const contact = useContactInfo();
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [error, setError] = useState("");
+  const [captcha, setCaptcha] = useState<{ a: number; b: number; token: string } | null>(null);
+
+  const refreshCaptcha = useCallback(async () => {
+    try {
+      setCaptcha(await getEnquiryCaptcha());
+    } catch {
+      setCaptcha(null);
+    }
+  }, []);
+
+  useEffect(() => {
+    void refreshCaptcha();
+  }, [refreshCaptcha]);
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -389,18 +405,30 @@ export function ContactPage({ copy, lang }: { copy: Copy; lang: Lang }) {
           email: String(data.get("email") ?? ""),
           interest: String(data.get("interest") ?? page.interests[0]),
           message: String(data.get("message") ?? ""),
+          answer: String(data.get("answer") ?? ""),
+          token: captcha?.token ?? "",
+          trap: String(data.get("trap") ?? ""),
         },
       });
       if (result.ok) {
         setStatus("sent");
         form.reset();
+        void refreshCaptcha();
       } else {
         setStatus("error");
-        setError(page.errorDefault);
+        setError(
+          result.code === "captcha"
+            ? page.captchaWrong
+            : result.code === "rate"
+              ? page.slowDown
+              : page.errorDefault,
+        );
+        void refreshCaptcha();
       }
     } catch {
       setStatus("error");
       setError(page.errorDefault);
+      void refreshCaptcha();
     }
   }
 
@@ -418,7 +446,7 @@ export function ContactPage({ copy, lang }: { copy: Copy; lang: Lang }) {
                   <p className="micro text-orange">{page.successKicker}</p>
                   <h2 className="h2 mt-4 text-ink">{page.successTitle}</h2>
                   <p className="body mt-5 max-w-[44ch] text-muted">
-                    {page.successBody} {copy.brand.phone}.
+                    {page.successBody} {contact.phone}.
                   </p>
                   <button
                     type="button"
@@ -464,6 +492,45 @@ export function ContactPage({ copy, lang }: { copy: Copy; lang: Lang }) {
                     </Field>
                   </div>
 
+                  {/* honeypot: hidden from people, catches naive bots */}
+                  <input
+                    type="text"
+                    name="trap"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    aria-hidden="true"
+                    className="pointer-events-none absolute h-0 w-0 opacity-0"
+                  />
+
+                  <div className="mt-6 flex flex-wrap items-end gap-4">
+                    <div>
+                      <p className="micro text-muted">{page.captchaLabel}</p>
+                      <div className="mt-2 flex items-center gap-3">
+                        <span
+                          dir="ltr"
+                          className="tabular select-none rounded-[12px] border border-line bg-surface-2 px-4 py-3 text-[0.95rem] font-semibold text-ink"
+                        >
+                          {captcha ? `${captcha.a} + ${captcha.b} =` : "0 + 0 ="}
+                        </span>
+                        <input
+                          name="answer"
+                          required
+                          inputMode="numeric"
+                          autoComplete="off"
+                          aria-label={page.captchaLabel}
+                          className="w-24 rounded-[12px] border border-line bg-surface px-4 py-3 text-center text-[0.95rem] text-ink outline-none focus:border-orange"
+                        />
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => void refreshCaptcha()}
+                      className="rounded-full border border-line-strong px-4 py-3 text-ink transition-colors hover:border-orange"
+                    >
+                      <span className="micro">{page.captchaRefresh}</span>
+                    </button>
+                  </div>
+
                   {status === "error" ? (
                     <p role="alert" className="mt-4 rounded-[12px] bg-[#fdecec] px-4 py-3 text-[0.85rem] text-[#8a1c1c]">
                       {error}
@@ -488,17 +555,17 @@ export function ContactPage({ copy, lang }: { copy: Copy; lang: Lang }) {
             <aside className="md:pt-2">
               <p className="micro text-muted">{page.direct}</p>
               <a
-                href={`mailto:${copy.brand.email}`}
+                href={`mailto:${contact.email}`}
                 className="mt-3 block text-[1.35rem] font-semibold tracking-[-0.02em] text-ink hover:text-orange"
               >
-                {copy.brand.email}
+                {contact.email}
               </a>
               <a
-                href={`tel:${copy.brand.phone.replace(/\s/g, "")}`}
+                href={`tel:${contact.phone.replace(/\s/g, "")}`}
                 className="mt-2 block text-[1.35rem] font-semibold tracking-[-0.02em] text-ink hover:text-orange"
                 dir="ltr"
               >
-                {copy.brand.phone}
+                {contact.phone}
               </a>
 
               <div className="mt-10 h-px w-full bg-line" />

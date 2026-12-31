@@ -13,6 +13,7 @@ import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as ConsultingRouteImport } from './routes/consulting'
+import { Route as ConsoleRouteImport } from './routes/console'
 import { Route as AcademyRouteImport } from './routes/academy'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as IndexRouteImport } from './routes/index'
@@ -42,6 +43,11 @@ const ContactRoute = ContactRouteImport.update({
 const ConsultingRoute = ConsultingRouteImport.update({
   id: '/consulting',
   path: '/consulting',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ConsoleRoute = ConsoleRouteImport.update({
+  id: '/console',
+  path: '/console',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AcademyRoute = AcademyRouteImport.update({
@@ -99,6 +105,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/academy': typeof AcademyRoute
+  '/console': typeof ConsoleRoute
   '/consulting': typeof ConsultingRouteWithChildren
   '/contact': typeof ContactRoute
   '/robots.txt': typeof RobotsDottxtRoute
@@ -115,6 +122,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/academy': typeof AcademyRoute
+  '/console': typeof ConsoleRoute
   '/consulting': typeof ConsultingRouteWithChildren
   '/contact': typeof ContactRoute
   '/robots.txt': typeof RobotsDottxtRoute
@@ -132,6 +140,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/academy': typeof AcademyRoute
+  '/console': typeof ConsoleRoute
   '/consulting': typeof ConsultingRouteWithChildren
   '/contact': typeof ContactRoute
   '/robots.txt': typeof RobotsDottxtRoute
@@ -150,6 +159,7 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/academy'
+    | '/console'
     | '/consulting'
     | '/contact'
     | '/robots.txt'
@@ -166,6 +176,7 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/academy'
+    | '/console'
     | '/consulting'
     | '/contact'
     | '/robots.txt'
@@ -182,6 +193,7 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/academy'
+    | '/console'
     | '/consulting'
     | '/contact'
     | '/robots.txt'
@@ -199,6 +211,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
   AcademyRoute: typeof AcademyRoute
+  ConsoleRoute: typeof ConsoleRoute
   ConsultingRoute: typeof ConsultingRouteWithChildren
   ContactRoute: typeof ContactRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
@@ -238,6 +251,13 @@ declare module '@tanstack/react-router' {
       path: '/consulting'
       fullPath: '/consulting'
       preLoaderRoute: typeof ConsultingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/console': {
+      id: '/console'
+      path: '/console'
+      fullPath: '/console'
+      preLoaderRoute: typeof ConsoleRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/academy': {
@@ -341,6 +361,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
   AcademyRoute: AcademyRoute,
+  ConsoleRoute: ConsoleRoute,
   ConsultingRoute: ConsultingRouteWithChildren,
   ContactRoute: ContactRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,

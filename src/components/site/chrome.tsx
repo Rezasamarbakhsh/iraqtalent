@@ -3,6 +3,7 @@ import { Link, useRouterState } from "@tanstack/react-router";
 
 import { pathIn, type Copy, type Lang } from "../../content/site";
 import { ThemeToggle, useTheme } from "./theme";
+import { useContactInfo } from "./contact-context";
 
 export function Wordmark({ light = false, className = "" }: { light?: boolean; className?: string }) {
   return (
@@ -57,6 +58,7 @@ export function SiteHeader({ copy, lang }: { copy: Copy; lang: Lang }) {
   const [open, setOpen] = useState(false);
   const [lifted, setLifted] = useState(false);
   const { theme } = useTheme();
+  const contact = useContactInfo();
 
   useEffect(() => {
     const onScroll = () => setLifted(window.scrollY > 24);
@@ -163,15 +165,15 @@ export function SiteHeader({ copy, lang }: { copy: Copy; lang: Lang }) {
             <div className="mt-8 flex flex-col gap-6 md:mt-0">
               <div>
                 <p className="micro text-muted-light">{copy.menu.talk}</p>
-                <a href={`mailto:${copy.brand.email}`} className="mt-3 block text-lg font-medium hover:text-orange">
-                  {copy.brand.email}
+                <a href={`mailto:${contact.email}`} className="mt-3 block text-lg font-medium hover:text-orange">
+                  {contact.email}
                 </a>
                 <a
-                  href={`tel:${copy.brand.phone.replace(/\s/g, "")}`}
+                  href={`tel:${contact.phone.replace(/\s/g, "")}`}
                   className="mt-1 block text-lg font-medium hover:text-orange"
                   dir="ltr"
                 >
-                  {copy.brand.phone}
+                  {contact.phone}
                 </a>
               </div>
               <div>
@@ -192,6 +194,7 @@ export function SiteHeader({ copy, lang }: { copy: Copy; lang: Lang }) {
 }
 
 export function SiteFooter({ copy, lang }: { copy: Copy; lang: Lang }) {
+  const contact = useContactInfo();
   return (
     <footer className="bg-deep pb-10 pt-20 text-white">
       <div className="shell">
@@ -238,15 +241,15 @@ export function SiteFooter({ copy, lang }: { copy: Copy; lang: Lang }) {
 
           <div>
             <p className="micro text-muted-light">{copy.footer.talk}</p>
-            <a href={`mailto:${copy.brand.email}`} className="mt-5 block text-[1.06rem] font-medium hover:text-orange">
-              {copy.brand.email}
+            <a href={`mailto:${contact.email}`} className="mt-5 block text-[1.06rem] font-medium hover:text-orange">
+              {contact.email}
             </a>
             <a
-              href={`tel:${copy.brand.phone.replace(/\s/g, "")}`}
+              href={`tel:${contact.phone.replace(/\s/g, "")}`}
               className="mt-2 block text-[1.06rem] font-medium hover:text-orange"
               dir="ltr"
             >
-              {copy.brand.phone}
+              {contact.phone}
             </a>
             <p className="body mt-4 text-white/60">
               {copy.brand.city}
