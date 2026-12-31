@@ -49,7 +49,7 @@ function LangSwitch({ lang }: { lang: Lang }) {
       aria-label={other === "ar" ? "التبديل إلى العربية" : "Switch to English"}
       className="grid h-10 min-w-[2.6rem] place-items-center rounded-full border border-line bg-surface px-2.5 text-ink transition-colors duration-300 hover:border-orange"
     >
-      <span className="text-[0.72rem] font-semibold tracking-[0.06em]">{other === "ar" ? "ع" : "EN"}</span>
+      <span className="text-[0.72rem] font-semibold tracking-[0.06em]">{other === "ar" ? "AR" : "EN"}</span>
     </a>
   );
 }
@@ -128,8 +128,6 @@ export function SiteHeader({ copy, lang }: { copy: Copy; lang: Lang }) {
               >
                 <Burger open={open} />
                 <span className="micro">{open ? copy.header.close : copy.header.menu}</span>
-                <span className="mx-0.5 hidden h-3.5 w-px bg-line-strong sm:block" />
-                <span className="micro hidden text-muted sm:block">{copy.header.country}</span>
               </button>
             </div>
           </div>
